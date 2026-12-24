@@ -6,7 +6,8 @@ import container from 'markdown-it-container';
 import katex from 'katex';
 
 const root = import.meta.dirname;
-const out = join(root, 'dist');
+// ONLY=3.1 OUT=/some/dir builds one chapter elsewhere, for working on it in isolation.
+const out = process.env.OUT ?? join(root, 'dist');
 const read = p => readFileSync(join(root, p), 'utf8');
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const slug = s => s.toLowerCase().replace(/<[^>]+>|\$[^$]*\$/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -152,7 +153,7 @@ md.renderer.rules.heading_open = (tokens, i, _o, env) => {
 
 /* ---------- Pages ---------- */
 
-function page({ title, main, base = '', nav = '', cls = '' }) {
+function page({ title, main, base = '', nav = '', cls = '', script = '' }) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -173,7 +174,7 @@ ${main}
 <script src="${base}exercises.js"></script>
 <script src="${base}app.js"></script>
 <script src="${base}widgets.js"></script>
-</body>
+${script}</body>
 </html>
 `;
 }
@@ -189,12 +190,12 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, 'katex/fonts'), { recursive: true });
 cpSync(join(root, 'node_modules/katex/dist/katex.min.css'), join(out, 'katex/katex.min.css'));
 cpSync(join(root, 'node_modules/katex/dist/fonts'), join(out, 'katex/fonts'), { recursive: true, filter: f => !/\.(ttf|woff)$/.test(f) });
-for (const f of ['style.css', 'app.js', 'widgets.js']) cpSync(join(root, 'src', f), join(out, f));
+for (const f of ['style.css', 'app.js', 'widgets.js', 'widgets']) cpSync(join(root, 'src', f), join(out, f), { recursive: true });
 
 const all = [];
 for (const lec of lectures) {
   const src = `content/${lec.id}.md`;
-  if (!existsSync(join(root, src))) continue;
+  if (!existsSync(join(root, src)) || (process.env.ONLY && process.env.ONLY !== lec.id)) continue;
   lec.ready = true;
   lec.url = `${lec.id}.html`;
   const env = { lecture: lec.id, video: lec.video, toc: [], exercises: [], widgets: new Set() };
@@ -202,7 +203,7 @@ for (const lec of lectures) {
   all.push(...env.exercises.map(e => ({ key: `${lec.id}/${e.id.slice(3)}`, url: `${lec.url}#${e.id}`, title: `${lec.id}.${e.n} ${e.title}` })));
   const nav = `<nav class="toc" aria-label="In this chapter"><details open><summary>In this chapter</summary><ol>${env.toc.map(t => `<li><a href="#${t.id}">${t.html}</a></li>`).join('')}</ol></details></nav>`;
   const head = `<header class="chapter"><p>Lecture ${lec.id}</p><h1>${esc(lec.title)}</h1><p><a href="https://www.youtube.com/watch?v=${lec.video}">Watch the lecture on YouTube</a>. Times such as <span class="ts">12:30</span> jump to that moment in it.</p></header>`;
-  const html = page({ title: `${lec.id} ${lec.title}`, main: head + body, nav });
+  const html = page({ title: `${lec.id} ${lec.title}`, main: head + body, nav, script: existsSync(join(root, `src/widgets/${lec.id}.js`)) ? `<script src="widgets/${lec.id}.js"></script>\n` : '' });
   checkLinks(src, html);
   writeFileSync(join(out, lec.url), html);
   console.log(`${lec.id}: ${env.exercises.length} exercises, ${env.widgets.size} kinds of widget, ${body.replace(/<[^>]+>/g, ' ').split(/\s+/).length} words`);
@@ -218,6 +219,6 @@ writeFileSync(join(out, 'index.html'), page({ title: 'Cats: a companion to Categ
 <h2>Lectures</h2><ol class="lectures">${list}</ol>` }));
 
 const gloss = { video: '', toc: [], exercises: [], widgets: new Set() };
-const glossHtml = page({ title: 'Glossary', cls: 'home', main: md.render(read('content/glossary.md'), gloss) });
+const glossHtml = page({ title: 'Glossary', cls: 'home', main: md.render(read('content/glossary.md').trimEnd() + '\n' + lectures.map(l => `content/glossary/${l.id}.md`).filter(f => existsSync(join(root, f))).map(f => read(f).trim() + '\n').join(''), gloss) });
 checkLinks('glossary', glossHtml);
 writeFileSync(join(out, 'glossary.html'), glossHtml);

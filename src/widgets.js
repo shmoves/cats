@@ -286,8 +286,12 @@ ${svg}${table}
     },
   };
 
-  for (const root of document.querySelectorAll('[data-widget]')) {
-    const make = W[root.dataset.widget];
-    if (make) make(root, JSON.parse(root.dataset.config)); else console.error('Unknown widget', root.dataset.widget);
-  }
+  // Chapters add their own in src/widgets/<lecture>.js with CatsUI.register(name, make).
+  window.CatsUI = { list, verdict, button, drawSets, mount, register: (name, make) => { if (W[name]) throw new Error('Widget name taken: ' + name); W[name] = make; } };
+  document.addEventListener('DOMContentLoaded', () => {
+    for (const root of document.querySelectorAll('[data-widget]')) {
+      const make = W[root.dataset.widget];
+      if (make) make(root, JSON.parse(root.dataset.config)); else console.error('Unknown widget', root.dataset.widget);
+    }
+  });
 })();

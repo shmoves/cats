@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const ctx = { window: {}, document: { querySelectorAll: () => [] }, console };
+const ctx = { window: {}, document: { querySelectorAll: () => [], addEventListener() {} }, console };
 vm.runInNewContext(readFileSync(new URL('../src/widgets.js', import.meta.url), 'utf8'), ctx);
 const L = ctx.window.CatsLogic;
 const count = (n, m) => [...L.functions(n, m)].length;
