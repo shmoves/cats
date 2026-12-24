@@ -1,0 +1,15 @@
+[
+  { "id": "1.1", "video": "I8LbkfSSR58", "title": "Motivation and philosophy" },
+  { "id": "1.2", "video": "p54Hd7AmVFU", "title": "What is a category?" },
+  { "id": "2.1", "video": "O2lZkr-aAqk", "title": "Functions, epimorphisms" },
+  { "id": "2.2", "video": "NcT7CGPICzo", "title": "Monomorphisms, simple types" },
+  { "id": "3.1", "video": "aZjhqkD6k6w", "title": "Examples of categories, orders, monoids" },
+  { "id": "3.2", "video": "i9CU4CuHADQ", "title": "Kleisli category" },
+  { "id": "4.1", "video": "zer1aFgj4aU", "title": "Terminal and initial objects" },
+  { "id": "4.2", "video": "Bsdl_NKbNnU", "title": "Products" },
+  { "id": "5.1", "video": "LkIRsNj9T-8", "title": "Coproducts, sum types" },
+  { "id": "5.2", "video": "w1WMykh7AxA", "title": "Algebraic data types" },
+  { "id": "6.1", "video": "FyoQjkwsy7o", "title": "Functors" },
+  { "id": "6.2", "video": "EO86S2EZssc", "title": "Functors in programming" },
+  { "id": "7.1", "video": "pUQ0mmbIdxs", "title": "Functoriality, bifunctors" }
+]
