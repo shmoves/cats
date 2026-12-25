@@ -63,17 +63,17 @@
       {"id": "3.1", "video": "TtvVHokhSoM", "title": "Examples of Limits and Colimits"},
       {"id": "3.2", "video": "FbnN0uomy-A", "title": "Free Monoids"},
       {"id": "4.1", "video": "KaBz45nZEZw", "title": "Representable Functors"},
-      {"id": "4.2", "video": "BiWqNdtptDI", "title": "The Yoneda Lemma"},
-      {"id": "5.1", "video": "p_ydgYm9-yg", "title": "Yoneda Embedding"},
-      {"id": "5.2", "video": "TnV9SQGPcLY", "title": "Adjunctions"},
-      {"id": "6.1", "video": "7Q8E2ZBS7pQ", "title": "Examples of Adjunctions"},
-      {"id": "6.2", "video": "hjGDEfG2iRU", "title": "Free-Forgetful Adjunction, Monads from Adjunctions"},
-      {"id": "7.1", "video": "C5oogxdX_Bo", "title": "Comonads"},
-      {"id": "7.2", "video": "7XQZJ4TLgX8", "title": "Comonads Categorically and Examples"},
-      {"id": "8.1", "video": "zkDVCQiveEo", "title": "F-Algebras, Lambek's lemma"},
-      {"id": "8.2", "video": "PAqzQMzsUU8", "title": "Catamorphisms and Anamorphisms"},
-      {"id": "9.1", "video": "9_iYlp8smc8", "title": "Lenses"},
-      {"id": "9.2", "video": "rAa3pGp97IM", "title": "Lenses categorically"}
+      {"id": "4.2", "video": "BiWqNdtptDI", "title": "The Yoneda Lemma", "source": [{"title": "The Yoneda Lemma", "url": "https://bartoszmilewski.com/2015/09/01/the-yoneda-lemma/"}]},
+      {"id": "5.1", "video": "p_ydgYm9-yg", "title": "Yoneda Embedding", "source": [{"title": "Yoneda Embedding", "url": "https://bartoszmilewski.com/2015/10/28/yoneda-embedding/"}]},
+      {"id": "5.2", "video": "TnV9SQGPcLY", "title": "Adjunctions", "source": [{"title": "Adjunctions", "url": "https://bartoszmilewski.com/2016/04/18/adjunctions/"}]},
+      {"id": "6.1", "video": "7Q8E2ZBS7pQ", "title": "Examples of Adjunctions", "source": [{"title": "Adjunctions", "url": "https://bartoszmilewski.com/2016/04/18/adjunctions/"}]},
+      {"id": "6.2", "video": "hjGDEfG2iRU", "title": "Free-Forgetful Adjunction, Monads from Adjunctions", "source": [{"title": "Free/Forgetful Adjunctions", "url": "https://bartoszmilewski.com/2016/06/15/freeforgetful-adjunctions/"}, {"title": "Monads Categorically", "url": "https://bartoszmilewski.com/2016/12/27/monads-categorically/"}]},
+      {"id": "7.1", "video": "C5oogxdX_Bo", "title": "Comonads", "source": [{"title": "Comonads", "url": "https://bartoszmilewski.com/2017/01/02/comonads/"}]},
+      {"id": "7.2", "video": "7XQZJ4TLgX8", "title": "Comonads Categorically and Examples", "source": [{"title": "Comonads", "url": "https://bartoszmilewski.com/2017/01/02/comonads/"}]},
+      {"id": "8.1", "video": "zkDVCQiveEo", "title": "F-Algebras, Lambek's lemma", "source": [{"title": "F-Algebras", "url": "https://bartoszmilewski.com/2017/02/28/f-algebras/"}]},
+      {"id": "8.2", "video": "PAqzQMzsUU8", "title": "Catamorphisms and Anamorphisms", "source": [{"title": "F-Algebras", "url": "https://bartoszmilewski.com/2017/02/28/f-algebras/"}]},
+      {"id": "9.1", "video": "9_iYlp8smc8", "title": "Lenses", "source": [{"title": "Algebras for Monads", "url": "https://bartoszmilewski.com/2017/03/14/algebras-for-monads/"}, {"title": "Lenses, Stores, and Yoneda", "url": "https://bartoszmilewski.com/2013/10/08/lenses-stores-and-yoneda/"}]},
+      {"id": "9.2", "video": "rAa3pGp97IM", "title": "Lenses categorically", "source": [{"title": "Algebras for Monads", "url": "https://bartoszmilewski.com/2017/03/14/algebras-for-monads/"}, {"title": "From Lenses to Yoneda Embedding", "url": "https://bartoszmilewski.com/2015/07/13/from-lenses-to-yoneda-embedding/"}]}
     ]
   },
   {

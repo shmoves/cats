@@ -98,6 +98,7 @@ md.inline.ruler.before('escape', 'math', (state, silent) => {
 md.inline.ruler.before('link', 'timestamp', (state, silent) => {
   const m = state.src.slice(state.pos).match(/^@\[(\d+):(\d\d)\]/);
   if (!m) return false;
+  if (state.env.source) throw new Error(`${state.env.key} was written from the book, so it cannot point to a moment of the lecture: ${m[0]}`);
   if (!silent) state.push('html_inline', '', 0).content = `<a class="ts" href="https://www.youtube.com/watch?v=${state.env.video}&amp;t=${m[1] * 60 + +m[2]}s" title="Watch this moment of the lecture">${m[1]}:${m[2]}</a>`;
   state.pos += m[0].length;
   return true;
@@ -115,10 +116,10 @@ const BOXES = {
   set: 'Set theory', cat: 'Category theory', trap: 'Watch out', cs: 'Computer science view',
   fine: 'Fine print on the lecture', primer: 'Background', say: 'In plain words',
 };
-for (const [name, label] of Object.entries(BOXES)) {
-  md.use(container, name, { render(tokens, i) {
+for (const name of Object.keys(BOXES)) {
+  md.use(container, name, { render(tokens, i, _o, env) {
     if (tokens[i].nesting < 0) return name === 'primer' ? '</div></details>\n' : '</section>\n';
-    const title = tokens[i].info.trim().slice(name.length).trim();
+    const title = tokens[i].info.trim().slice(name.length).trim(), label = name === 'fine' && env.source ? 'Fine print on the book' : BOXES[name];
     if (name === 'primer') return `<details class="box primer"><summary><b>${label}</b> ${md.renderInline(title)}</summary><div>\n`;
     return `<section class="box ${name}"><p class="box-label"><b>${label}</b>${title ? ` ${md.renderInline(title)}` : ''}</p>\n`;
   } });
@@ -217,14 +218,16 @@ const step = (l, rel, word) => (l ? `<a rel="${rel}" href="../${l.ready ? `${l.k
 for (const lec of written) {
   if (process.env.ONLY && process.env.ONLY !== lec.key) continue;
   const src = `content/${lec.key}.md`, url = `${lec.key}.html`, widgets = `widgets/${lec.key}.js`;
-  const env = { lecture: lec.id, key: lec.key, video: lec.video, toc: [], exercises: [], widgets: new Set() };
+  const env = { lecture: lec.id, key: lec.key, video: lec.video, source: lec.source, toc: [], exercises: [], widgets: new Set() };
   const body = md.render(read(src), env);
   all.push(...env.exercises.map(e => ({ key: `${lec.key}/${e.id.slice(3)}`, url: `${url}#${e.id}`, title: `${lec.name}.${e.n} ${e.title}` })));
   const nav = `<nav class="toc" aria-label="In this chapter"><details open><summary>In this chapter</summary><ol>${env.toc.map(t => `<li><a href="#${t.id}">${t.html}</a></li>`).join('')}</ol></details></nav>`;
   const at = lectures.indexOf(lec);
   const around = `<nav class="around" aria-label="Chapters">${step(lectures[at - 1], 'prev', 'Previous')}${step(lectures[at + 1], 'next', 'Next')}</nav>`;
   lec.count = env.exercises.length;
-  const head = `<header class="chapter"><p><a href="../index.html#${lec.course.id}">${esc(lec.course.title)}</a>, Lecture ${lec.id}</p><h1>${esc(lec.title)}</h1><p><a href="${watch(lec)}">Watch the lecture on YouTube</a>. Times such as <span class="ts">12:30</span> jump to that moment in it.</p></header>`;
+  const head = `<header class="chapter"><p><a href="../index.html#${lec.course.id}">${esc(lec.course.title)}</a>, Lecture ${lec.id}</p><h1>${esc(lec.title)}</h1><p><a href="${watch(lec)}">Watch the lecture on YouTube</a>. ${lec.source
+    ? `This lecture has no captions to work from, so the chapter follows what Milewski wrote on the same subject: ${lec.source.map(s => `<a href="${s.url}">${esc(s.title)}</a>`).join(' and ')}. The lecture may take things in another order or use other examples.`
+    : 'Times such as <span class="ts">12:30</span> jump to that moment in it.'}</p></header>`;
   const html = page({ title: `${lec.name} ${lec.title}`, main: head + body + around, base: '../', course: lec.course.id, nav, script: existsSync(join(root, 'src', widgets)) ? `<script src="../${widgets}"></script>\n` : '' });
   checkLinks(src, html);
   built[url] = html;
