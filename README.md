@@ -2,7 +2,7 @@
 
 An interactive companion to Bartosz Milewski's [Category Theory I](https://www.youtube.com/playlist?list=PLbgaMIhjbmEnaH_LTkxLI7FMa2HsnawM_) lectures, for computer scientists. It keeps the language of sets (elements) apart from the language of categories (arrows), and uses Lean 4 for code.
 
-Written so far: Lectures 1.1 to 6.2.
+Written so far: Lectures 1.1 to 10.2.
 
 ## Read it
 

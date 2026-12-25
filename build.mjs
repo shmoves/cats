@@ -48,6 +48,9 @@ function diagram(src) {
     else throw new Error(`Bad diagram line: ${line}`);
   }
   const text = s => esc(s).replace(/_(\w)/g, '<tspan dy="5" font-size="70%">$1</tspan><tspan dy="-5">\u200b</tspan>');
+  // Half the width of a label, in drawing units, and the box that all labels need.
+  const half = (s, per) => s.replaceAll('_', '').length * per / 2;
+  const box = [];
   let body = '';
   for (const r of arrows) {
     const p = nodes[r.a], q = nodes[r.b];
@@ -55,16 +58,19 @@ function diagram(src) {
     const dx = q.x - p.x, dy = q.y - p.y, len = Math.hypot(dx, dy), nx = dy / len, ny = -dx / len;
     const cx = (p.x + q.x) / 2 + nx * r.bend, cy = (p.y + q.y) / 2 + ny * r.bend;
     const trim = (o, d = 21) => { const l = Math.hypot(cx - o.x, cy - o.y); return [o.x + (cx - o.x) / l * d, o.y + (cy - o.y) / l * d]; };
-    const wide = n => Math.max(0, n.label.length - 1) * 5;
+    // A wide object needs more room beside it than above it.
+    const wide = n => Math.max(0, n.label.length - 1) * 5.8 * Math.abs(cx - n.x) / Math.hypot(cx - n.x, cy - n.y);
     const s = trim(p, 21 + wide(p)), e = trim(q, 24 + wide(q)), side = r.bend < 0 ? -1 : 1;
-    const lx = (p.x + q.x) / 2 + nx * (r.bend / 2 + side * 15), ly = (p.y + q.y) / 2 + ny * (r.bend / 2 + side * 15);
+    const hw = half(r.label, 8.5), off = side * (15 + Math.abs(nx) * Math.max(0, hw - 6));
+    const lx = (p.x + q.x) / 2 + nx * (r.bend / 2 + off), ly = (p.y + q.y) / 2 + ny * (r.bend / 2 + off);
+    box.push([lx - hw, lx + hw]);
     body += `<g class="arr ${r.cls}"><path d="M${s.map(n => n.toFixed(1))} Q${cx.toFixed(1)},${cy.toFixed(1)} ${e.map(n => n.toFixed(1))}" marker-end="url(#ah)"/><text x="${lx.toFixed(1)}" y="${(ly + 5).toFixed(1)}">${text(r.label)}</text></g>`;
   }
   const ns = Object.values(nodes);
   for (const n of ns) body += `<text class="node" x="${n.x}" y="${n.y + 7}">${text(n.label)}</text>`;
   const bend = Math.max(0, ...arrows.map(r => Math.abs(r.bend) / 2 + 14)), pad = 36;
-  const xs = ns.map(n => n.x), ys = ns.map(n => n.y);
-  const x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad - bend / 2, w = Math.max(...xs) + pad - x0, h = Math.max(...ys) + pad + bend / 2 - y0;
+  const xs = ns.flatMap(n => [n.x, n.x - half(n.label, 10) + 28, n.x + half(n.label, 10) - 28]).concat(box.flatMap(([l, r]) => [l + 28, r - 28])), ys = ns.map(n => n.y);
+  const x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad - bend * .8, w = Math.max(...xs) + pad - x0, h = Math.max(...ys) + pad + bend * .8 - y0;
   const alt = arrows.map(r => `${r.label}: ${nodes[r.a].label} to ${nodes[r.b].label}`).join('; ');
   return `<figure class="diagram"><svg viewBox="${x0} ${y0} ${w} ${h}" style="max-width:${w * 1.15}px" role="img" aria-label="Diagram. ${esc(alt)}"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9" class="head"/></marker></defs>${body}</svg>${caption ? `<figcaption>${md.renderInline(caption)}</figcaption>` : ''}</figure>`;
 }

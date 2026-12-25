@@ -10,8 +10,8 @@ Orange words belong to the language of [[s:sets and elements]], blue ones to the
 | [[s:relation]] | Any subset of $A \times B$. | (needs more definitions) | `A → B → Prop` |
 | [[s:function]] / [[c:morphism]], arrow | A total, single-valued relation with a declared codomain. | A primitive notion: something with a source and a target that can be composed. It need not be a function. | `f : A → B` / `f : A ⟶ B` |
 | domain, codomain | The sets a function goes from and to. | The source and target object of an arrow. | the two sides of `→` |
-| [[s:image]] | The values that actually occur; a subset of the codomain. | (has a categorical version, not covered yet) | `{ y // ∃ x, f x = y }` |
-| [[s:fibre]] over $y$ | All $x$ with $f(x) = y$. | (has a categorical version, not covered yet) | `{ x // f x = y }` |
+| [[s:image]] | The values that actually occur; a subset of the codomain. | (has a categorical version, not part of this course) | `{ y // ∃ x, f x = y }` |
+| [[s:fibre]] over $y$ | All $x$ with $f(x) = y$. | (has a categorical version, not part of this course) | `{ x // f x = y }` |
 | identity | The function $x \mapsto x$. | The arrow $\mathrm{id}_A$ with $f \circ \mathrm{id}_A = f$ and $\mathrm{id}_A \circ g = g$. | `fun x => x` / `𝟙 A` |
 | composition $g \circ f$ | $x \mapsto g(f(x))$ | Given by the category; must be associative. | `g ∘ f` / `g ⊚ f` |
 | [[s:bijective]] / [[c:isomorphism]] | Injective and surjective. | Has a two-sided inverse. In $\mathbf{Set}$: the same as bijective. | `IsIso f` |
