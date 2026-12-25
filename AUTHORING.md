@@ -1,6 +1,6 @@
 # How to write a chapter
 
-Read `content/2.1.md` first, all of it, with its Lean files. It is the approved model for tone, structure and markup (markup is listed in `README.md`).
+Read `content/I/2.1.md` first, all of it, with its Lean files. It is the approved model for tone, structure and markup (markup is listed in `README.md`).
 
 ## The reader
 
@@ -32,16 +32,26 @@ Everything in the lecture appears: every idea, example, analogy, aside and stude
 - **Style**: short sentences, plain words, no hype, British spelling. Background goes in `::: primer`.
 - End with "What to remember", including a table of the distinctions made in the chapter.
 
-## Files of chapter X.Y
+## Three parts
+
+Parts I, II and III each number their lectures from 1.1. The key of a lecture is `P/X.Y`, such as `II/3.1`.
+
+- In the text, "Lecture 3.1" without a part means the same part. A lecture of another part is written with its part: "Lecture I 3.1".
+- Links are relative to the chapter: `[3.1](3.1.html)` in the same part, `[I 3.1](../I/3.1.html)` in another, `[glossary](../glossary.html)`. Glossary rows link in the same way.
+- Later parts assume the earlier ones, but the reader may have forgotten them. Remind in half a sentence and link, as within a part. Do not explain again what an earlier part explains; if a notion returns in a more general form, say what is new and what the old form was a special case of.
+- A term has one glossary row, in the chapter that defines it. A later chapter gets its own row only if the meaning is extended.
+- When a chapter keeps a promise made in an earlier one ("we return to this later"), add the link there.
+
+## Files of chapter P/X.Y
 
 | File | Rule |
 |---|---|
-| `content/X.Y.md` | the chapter |
-| `src/widgets/X.Y.js` | its widgets, via `CatsUI.register(name, make)`; names start with the lecture number, such as `x3_1-order`. Put pure logic on `window.CatsLogicX_Y`. The generic widgets `hats` and `category` in `src/widgets.js` can be reused. |
-| `test/X.Y.test.mjs` | tests for that logic, in the style of `test/logic.test.mjs` |
-| `lean/Cats/LX_Y/{Defs,Exercises,Solutions}.lean` | in namespace `Cats.LX_Y`; only `Exercises` may contain `sorry` |
-| `content/glossary/X.Y.md` | rows for new terms: same four columns as `content/glossary.md`, no header |
+| `content/P/X.Y.md` | the chapter |
+| `src/widgets/P/X.Y.js` | its widgets, via `CatsUI.register(name, make)`; names start with the lecture number, such as `x3_1-order`. Put pure logic on `window.CatsLogicX_Y`. The generic widgets `hats` and `category` in `src/widgets.js` can be reused. |
+| `test/P/X.Y.test.mjs` | tests for that logic, in the style of `test/logic.test.mjs` |
+| `lean/Cats/P/LX_Y/{Defs,Exercises,Solutions}.lean` | in namespace `Cats.P.LX_Y`; only `Exercises` may contain `sorry` |
+| `content/glossary/P/X.Y.md` | rows for new terms: same four columns as `content/glossary.md`, no header |
 
 Do not edit shared files (`src/*.js`, `src/style.css`, `build.mjs`, `lean/Cats.lean`, `lean/Cats/*.lean`, other chapters). Do not commit.
 
-Check your work with `ONLY=X.Y OUT=<temporary directory> node build.mjs`, `node --test test/X.Y.test.mjs`, and in `lean/`: `lake build Cats.LX_Y.Solutions Cats.LX_Y.Exercises`. Look at the built page in a browser, in light and dark mode and at phone width, and operate every widget.
+Check your work with `ONLY=P/X.Y OUT=<temporary directory> node build.mjs`, `node --test test/P/X.Y.test.mjs`, and in `lean/`: `lake build Cats.P.LX_Y.Solutions Cats.P.LX_Y.Exercises`. Look at the built page in a browser, in light and dark mode and at phone width, and operate every widget.

@@ -1,0 +1,110 @@
+[
+  {
+    "id": "I",
+    "title": "Category Theory I",
+    "playlist": "PLbgaMIhjbmEnaH_LTkxLI7FMa2HsnawM_",
+    "about": "The foundations: categories, functors, natural transformations, and what a monad is.",
+    "topics": {
+      "1": "What a category is",
+      "2": "Sets and functions as a category",
+      "3": "Categories that are not Set",
+      "4": "Universal constructions",
+      "5": "Sums and the algebra of types",
+      "6": "Functors",
+      "7": "Functors of two arguments",
+      "8": "Function types",
+      "9": "Natural transformations",
+      "10": "Monads"
+    },
+    "lectures": [
+      {"id": "1.1", "video": "I8LbkfSSR58", "title": "Motivation and philosophy", "about": "Why composition and abstraction matter to programmers"},
+      {"id": "1.2", "video": "p54Hd7AmVFU", "title": "What is a category?", "about": "Objects, arrows, identities, and the laws that hold them together"},
+      {"id": "2.1", "video": "O2lZkr-aAqk", "title": "Functions, epimorphisms", "about": "What a function is, when it can be undone, and surjective without elements"},
+      {"id": "2.2", "video": "NcT7CGPICzo", "title": "Monomorphisms, simple types", "about": "Injective without elements; the types with zero, one and two values"},
+      {"id": "3.1", "video": "aZjhqkD6k6w", "title": "Examples of categories, orders, monoids", "about": "Paths in a graph, orders and monoids, seen as categories"},
+      {"id": "3.2", "video": "i9CU4CuHADQ", "title": "Kleisli category", "about": "Composing functions that also keep a log"},
+      {"id": "4.1", "video": "zer1aFgj4aU", "title": "Terminal and initial objects", "about": "Picking out objects by their arrows alone; unique up to unique isomorphism"},
+      {"id": "4.2", "video": "Bsdl_NKbNnU", "title": "Products", "about": "Pairs, described without looking inside"},
+      {"id": "5.1", "video": "LkIRsNj9T-8", "title": "Coproducts, sum types", "about": "Tagged unions, and what reversing arrows does"},
+      {"id": "5.2", "video": "w1WMykh7AxA", "title": "Algebraic data types", "about": "Calculating with types as if they were numbers"},
+      {"id": "6.1", "video": "FyoQjkwsy7o", "title": "Functors", "about": "Maps between categories that respect composition"},
+      {"id": "6.2", "video": "EO86S2EZssc", "title": "Functors in programming", "about": "Equational reasoning, Option, List and Reader as functors"},
+      {"id": "7.1", "video": "pUQ0mmbIdxs", "title": "Functoriality, bifunctors", "about": "Functors that take two arguments, and why the product is one"},
+      {"id": "7.2", "video": "wtIKd8AhJOc", "title": "Monoidal Categories, Functoriality of ADTs, Profunctors", "about": "Multiplying objects, deriving functors for data types, and arrows that go backwards"},
+      {"id": "8.1", "video": "REqRzMI26Nw", "title": "Function objects, exponentials", "about": "Functions as an object of the category, currying, and why it is a power"},
+      {"id": "8.2", "video": "iXZR1v3YN-8", "title": "Type algebra, Curry-Howard-Lambek isomorphism", "about": "The laws of powers, read as programs and as logic"},
+      {"id": "9.1", "video": "2LJC-XD5Ffo", "title": "Natural transformations", "about": "Maps between functors, and the square that makes them natural"},
+      {"id": "9.2", "video": "wrpxBXXgLCI", "title": "Bicategories", "about": "Two ways to compose natural transformations, and categories above categories"},
+      {"id": "10.1", "video": "gHiyzctYqZ0", "title": "Monads", "about": "Composing functions with effects: three equivalent descriptions"},
+      {"id": "10.2", "video": "GmgoPd7VQ9Q", "title": "Monoid in the category of endofunctors", "about": "What the famous sentence says, one word at a time"}
+    ]
+  },
+  {
+    "id": "II",
+    "title": "Category Theory II",
+    "playlist": "PLbgaMIhjbmElia1eCEZNvsVscFef9m0dm",
+    "about": "Limits, the Yoneda lemma, adjunctions, comonads, F‑algebras and lenses.",
+    "topics": {
+      "1": "Towards limits",
+      "2": "Limits with functors",
+      "3": "Examples of limits, free monoids",
+      "4": "Representable functors and Yoneda",
+      "5": "From Yoneda to adjunctions",
+      "6": "Adjunctions at work",
+      "7": "Comonads",
+      "8": "Algebras of functors",
+      "9": "Lenses"
+    },
+    "lectures": [
+      {"id": "1.1", "video": "3XTQSx1A3x8", "title": "Declarative vs Imperative Approach"},
+      {"id": "1.2", "video": "sx8FELiIPg8", "title": "Limits"},
+      {"id": "2.1", "video": "9Qt664lfDRE", "title": "Limits, Higher order functors"},
+      {"id": "2.2", "video": "1AOHbF6Ex8E", "title": "Limits, Naturality"},
+      {"id": "3.1", "video": "TtvVHokhSoM", "title": "Examples of Limits and Colimits"},
+      {"id": "3.2", "video": "FbnN0uomy-A", "title": "Free Monoids"},
+      {"id": "4.1", "video": "KaBz45nZEZw", "title": "Representable Functors"},
+      {"id": "4.2", "video": "BiWqNdtptDI", "title": "The Yoneda Lemma"},
+      {"id": "5.1", "video": "p_ydgYm9-yg", "title": "Yoneda Embedding"},
+      {"id": "5.2", "video": "TnV9SQGPcLY", "title": "Adjunctions"},
+      {"id": "6.1", "video": "7Q8E2ZBS7pQ", "title": "Examples of Adjunctions"},
+      {"id": "6.2", "video": "hjGDEfG2iRU", "title": "Free-Forgetful Adjunction, Monads from Adjunctions"},
+      {"id": "7.1", "video": "C5oogxdX_Bo", "title": "Comonads"},
+      {"id": "7.2", "video": "7XQZJ4TLgX8", "title": "Comonads Categorically and Examples"},
+      {"id": "8.1", "video": "zkDVCQiveEo", "title": "F-Algebras, Lambek's lemma"},
+      {"id": "8.2", "video": "PAqzQMzsUU8", "title": "Catamorphisms and Anamorphisms"},
+      {"id": "9.1", "video": "9_iYlp8smc8", "title": "Lenses"},
+      {"id": "9.2", "video": "rAa3pGp97IM", "title": "Lenses categorically"}
+    ]
+  },
+  {
+    "id": "III",
+    "title": "Category Theory III",
+    "playlist": "PLbgaMIhjbmEn64WVX4B08B4h2rOtueWIL",
+    "about": "String diagrams, algebras of monads, Lawvere theories, profunctors, ends and coends.",
+    "topics": {
+      "1": "Overview",
+      "2": "String diagrams",
+      "3": "Adjunctions, monads and algebras",
+      "4": "More on monad algebras",
+      "5": "From Eilenberg–Moore to Lawvere theories",
+      "6": "Profunctors and ends",
+      "7": "Ends and coends"
+    },
+    "lectures": [
+      {"id": "1.1", "video": "F5uEpKwHqdk", "title": "Overview part 1"},
+      {"id": "1.2", "video": "CfoaY2Ybf8M", "title": "Overview part 2"},
+      {"id": "2.1", "video": "eOdBTqY3-Og", "title": "String Diagrams part 1"},
+      {"id": "2.2", "video": "lqq9IFSPp7Q", "title": "String Diagrams part 2"},
+      {"id": "3.1", "video": "9p6_U5yV0ro", "title": "Adjunctions and monads"},
+      {"id": "3.2", "video": "uXfBmsQJsN4", "title": "Monad Algebras"},
+      {"id": "4.1", "video": "-wlT81LQ4Oc", "title": "Monad algebras part 2"},
+      {"id": "4.2", "video": "9f8PumwS2gU", "title": "Monad algebras part 3"},
+      {"id": "5.1", "video": "5PaxKu2TXno", "title": "Eilenberg Moore and Lawvere"},
+      {"id": "5.2", "video": "zCTAn_nIrS0", "title": "Lawvere Theories"},
+      {"id": "6.1", "video": "XJgfrF3O6iE", "title": "Profunctors"},
+      {"id": "6.2", "video": "TAPxt26YyEI", "title": "Ends"},
+      {"id": "7.1", "video": "DseY4qIGZV4", "title": "Natural transformations as ends"},
+      {"id": "7.2", "video": "jQUebw8uac0", "title": "Coends"}
+    ]
+  }
+]

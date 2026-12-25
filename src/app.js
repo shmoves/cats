@@ -26,6 +26,11 @@
   // Review schedule: "not yet" and "shaky" return soon; every further "solid" doubles the wait.
   const DAY = 864e5;
   const progress = store.get('progress', {});
+  // Before there were three courses, ratings were saved as "2.1/name". They belong to the first course.
+  for (const key of Object.keys(progress).filter(k => /^\d/.test(k))) {
+    progress['I/' + key] ??= progress[key];
+    delete progress[key];
+  }
   const show = (box, p) => {
     for (const b of box.querySelectorAll('button')) b.setAttribute('aria-pressed', String(p?.rating === b.dataset.rate));
     box.querySelector('output').textContent = p ? `Review again on ${new Date(p.due).toLocaleDateString()}` : '';
