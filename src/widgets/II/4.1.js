@@ -19,7 +19,7 @@ window.CatsLogic4_1 = (() => {
 
   /* ---------- Streams: looking something up ---------- */
 
-  const RULES = { square: { name: 'n²', at: n => String(n * n) }, letter: { name: 'the n-th letter', at: n => String.fromCharCode(97 + n) }, parity: { name: 'even or odd', at: n => (n % 2 ? 'odd' : 'even') } };
+  const RULES = { square: { name: 'n²', at: n => String(n * n) }, letter: { name: 'the n-th letter', at: n => `“${String.fromCharCode(97 + n)}”` }, parity: { name: 'even or odd', at: n => (n % 2 ? 'odd' : 'even') } };
   // One row per call of index: the key that is left, how far the function has been shifted, and the head there.
   const walk = (rule, key, max = 4) => {
     const rows = [];
