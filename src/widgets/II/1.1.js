@@ -128,7 +128,7 @@ ${text(px(0), 16, 'A')}${text(px(7) + 18, py(-4) + 5, 'B')}</svg>`;
       const S = L.action(h), d = L.drops(h), v = L.speeds(h), good = d.map(x => Math.abs(x - 10) < 0.06), all = good.every(Boolean), marker = 'x11t';
       const px = i => 40 + i * 80, py = b => 205 - b * 3;
       const poly = (H, style) => `<path d="M${H.map((b, i) => `${px(i)},${py(b).toFixed(1)}`).join(' L')}" fill="none" ${style}/>`;
-      const svg = `<svg viewBox="0 0 400 270" style="max-width:30rem;margin:auto" role="img" aria-label="Heights at the seconds 0 to 4: ${h.map(b => num(b)).join(', ')}">
+      const svg = `<svg viewBox="0 -20 400 290" style="max-width:30rem;margin:auto" role="img" aria-label="Heights at the seconds 0 to 4: ${h.map(b => num(b)).join(', ')}">
 <path d="M10,205 H390" stroke="var(--line)"/>${best ? poly([0, 15, 20, 15, 0], 'stroke="var(--good)" stroke-dasharray="5 4" stroke-width="2"') : ''}${poly(h, 'stroke="var(--set)" stroke-width="2.4"')}
 ${h.map((b, i) => `<circle cx="${px(i)}" cy="${py(b)}" r="6" fill="${i % 4 === 0 ? 'var(--ink)' : good[i - 1] ? 'var(--good)' : 'var(--bad)'}"/>${text(px(i), py(b) - 12, num(b))}${text(px(i), 264, `${i} s`)}`).join('')}</svg>`;
       const rows = [1, 2, 3].map(k => `<tr><td>${k}</td><td style="white-space:nowrap">${button('−', null, `style="padding:.35rem .5rem" data-act="down:${k}" aria-label="lower at second ${k}"`)} ${num(h[k])} ${button('+', null, `style="padding:.35rem .5rem" data-act="up:${k}" aria-label="raise at second ${k}"`)}</td><td>${num(v[k - 1])}, ${num(v[k])}</td><td class="${good[k - 1] ? '' : 'clash'}">${num(d[k - 1])}</td><td>${button('Obey here', null, `style="padding:.35rem .5rem" data-act="fix:${k}"`)}</td></tr>`).join('');
@@ -142,12 +142,12 @@ ${svg}
 <ul class="checks" aria-live="polite">
 <li><b>Global view:</b> action = kinetic ${num(S.kinetic)} − potential ${num(S.potential)} = <b>${num(S.total)}</b>${change}.</li>
 <li><b>Local view:</b> ${verdict(all, all ? 'at each of the three seconds the speed drops by 10, as Newton demands.' : `the law is broken at second ${[1, 2, 3].filter(k => !good[k - 1]).join(' and ')}.`)}</li></ul>
-<p>${all ? 'This is the real throw. No other choice of heights has an action below −250.' : 'Press “Obey here” at one of the broken seconds. It looks only at the two neighbouring heights. Watch the action of the whole flight.'}</p>`;
+<p>${all ? (h.every((b, i) => Math.abs(b - [0, 15, 20, 15, 0][i]) < 0.005) ? 'This is the real throw. Every other choice of heights has a larger action.' : 'This is the real throw, up to a few centimetres. Every further repair brings it closer.') : 'Press “Obey here” at one of the broken seconds. It looks only at the two neighbouring heights. Watch the action of the whole flight.'}</p>`;
     }, d => {
       const [a, k] = (d.act ?? '').split(':'), old = L.action(h).total;
       if (a === 'best') return void (best = !best);
       if (a === 'load') { which = k; h = [...presets[k]]; before = null; return; }
-      if (a === 'up') h[k] = Math.min(h[k] + 5, 60); else if (a === 'down') h[k] = Math.max(h[k] - 5, -15);
+      if (a === 'up') h[k] = Math.max(h[k], Math.min(h[k] + 5, 60)); else if (a === 'down') h[k] = Math.max(h[k] - 5, -15);
       else if (a === 'fix') h = L.obey(h, +k);
       else if (a === 'sweep') for (let i = 0; i < 60; i++) h = L.obey(h, i % 3 + 1);
       else return false;
