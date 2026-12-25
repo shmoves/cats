@@ -11,5 +11,12 @@
   { "id": "5.2", "video": "w1WMykh7AxA", "title": "Algebraic data types" },
   { "id": "6.1", "video": "FyoQjkwsy7o", "title": "Functors" },
   { "id": "6.2", "video": "EO86S2EZssc", "title": "Functors in programming" },
-  { "id": "7.1", "video": "pUQ0mmbIdxs", "title": "Functoriality, bifunctors" }
+  { "id": "7.1", "video": "pUQ0mmbIdxs", "title": "Functoriality, bifunctors" },
+  { "id": "7.2", "video": "wtIKd8AhJOc", "title": "Monoidal Categories, Functoriality of ADTs, Profunctors" },
+  { "id": "8.1", "video": "REqRzMI26Nw", "title": "Function objects, exponentials" },
+  { "id": "8.2", "video": "iXZR1v3YN-8", "title": "Type algebra, Curry-Howard-Lambek isomorphism" },
+  { "id": "9.1", "video": "2LJC-XD5Ffo", "title": "Natural transformations" },
+  { "id": "9.2", "video": "wrpxBXXgLCI", "title": "Bicategories" },
+  { "id": "10.1", "video": "gHiyzctYqZ0", "title": "Monads" },
+  { "id": "10.2", "video": "GmgoPd7VQ9Q", "title": "Monoid in the category of endofunctors" }
 ]
