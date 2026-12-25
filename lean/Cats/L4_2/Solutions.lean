@@ -4,6 +4,7 @@ Lecture 4.2: SOLUTIONS. Spoilers! Work in `Exercises.lean` first.
 import Cats.L4_2.Defs
 namespace Cats.L4_2.Solutions
 open Cats Cats.L2_1 Cats.L4_2
+open Cats.L4_1 (Op NatLe IsTerminal)
 
 universe u v
 variable {Obj : Type u} [Category.{u, v} Obj]
@@ -79,10 +80,11 @@ theorem self_mediator {A B : Obj} (c : Candidate A B) (hc : IsProduct c)
 -- #region product_unique
 theorem product_unique {A B : Obj} (c d : Candidate A B)
     (hc : IsProduct c) (hd : IsProduct d) :
-    ∃ m : c.obj ⟶ d.obj, Factorises c d m ∧ IsIso m := by
+    ∃ m : c.obj ⟶ d.obj, Factorises c d m ∧ IsIso m ∧
+      ∀ m' : c.obj ⟶ d.obj, Factorises c d m' → m' = m := by
   obtain ⟨m, mp, mq⟩ := hd.1 c      -- d is a product: an arrow c → d
   obtain ⟨n, np, nq⟩ := hc.1 d      -- c is a product: an arrow d → c
-  refine ⟨m, ⟨mp, mq⟩, n, ?_, ?_⟩
+  refine ⟨m, ⟨mp, mq⟩, ⟨n, ?_, ?_⟩, fun m' h => hd.2 c m' m h ⟨mp, mq⟩⟩
   · apply self_mediator c hc        -- n ∘ m factorises c through itself
     constructor
     · rw [← Category.assoc, np, mp]
@@ -110,7 +112,7 @@ theorem unit_isProduct {A T : Obj} (hT : IsTerminal T) (t : A ⟶ T) :
   constructor
   · intro c'
     refine ⟨c'.p, Category.id_comp c'.p, ?_⟩
-    exact hT.2 c'.obj _ _           -- two arrows into T are equal
+    exact hT.unique c'.obj _ _         -- two arrows into T are equal
   · intro c' m n hm hn
     calc m = 𝟙 A ⊚ m := (Category.id_comp m).symm
       _    = c'.p    := hm.1

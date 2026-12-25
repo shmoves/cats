@@ -37,27 +37,29 @@ theorem mapOption_comp {A B C : Type} (g : B → C) (f : A → B) (m : Option A)
       _ = (mapOption g ∘ mapOption f) (some x) := by rw [Function.comp_apply]
 -- #endregion
 
--- #region dropMap_laws
-theorem dropMap_comp {A B C : Type} (g : B → C) (f : A → B) :
-    dropMap (g ∘ f) = dropMap g ∘ dropMap f := rfl
-
-theorem dropMap_not_id : ¬ ∀ (A : Type) (m : Option A), dropMap id m = m := by
-  intro h
-  have h1 : none = some true := h Bool (some true)
-  contradiction
--- #endregion
-
 -- #region free_comp
 theorem free_comp {F : Type → Type} (fmap : {A B : Type} → (A → B) → F A → F B)
     (fmap_id : ∀ A : Type, fmap (id : A → A) = id)
-    (squares : ∀ {A B C D : Type} (p : A → B) (k : B → D) (h : A → C) (q : C → D),
-      k ∘ p = q ∘ h → fmap k ∘ fmap p = fmap q ∘ fmap h)
+    -- extending a relation to containers, and fact (E)
+    (Lift : {A A' : Type} → (A → A' → Prop) → (F A → F A' → Prop))
+    (lift_eq : ∀ {A : Type} (m m' : F A), Lift Eq m m' ↔ m = m')
+    -- fact (P)
+    (param : ∀ {A A' B B' : Type} (R : A → A' → Prop) (S : B → B' → Prop)
+      (u : A → B) (v : A' → B'), (∀ a a', R a a' → S (u a) (v a')) →
+      ∀ m m', Lift R m m' → Lift S (fmap u m) (fmap v m'))
     {A B C : Type} (g : B → C) (f : A → B) :
     fmap (g ∘ f) = fmap g ∘ fmap f := by
-  have s : fmap g ∘ fmap f = fmap (g ∘ f) ∘ fmap id :=
-    squares f g id (g ∘ f) rfl
-  rw [s, fmap_id]
-  rfl
+  have part2 : ∀ m m', Lift (fun b c => g b = c) m m' → fmap g m = m' := by
+    intro m m' h
+    have k : fmap g m = fmap id m' :=
+      (lift_eq _ _).mp (param (fun b c => g b = c) Eq g id (fun _ _ e => e) m m' h)
+    rw [k, fmap_id]
+    rfl
+  funext m
+  have start : Lift Eq m m := (lift_eq m m).mpr rfl
+  have related : Lift (fun b c => g b = c) (fmap f m) (fmap (g ∘ f) m) :=
+    param Eq (fun b c => g b = c) f (g ∘ f) (fun _ _ e => congrArg (g ∘ f) e) m m start
+  exact (part2 _ _ related).symm
 -- #endregion
 
 -- #region spyMap_laws

@@ -239,7 +239,7 @@ ${table}
         : k === 1 ? 'With one letter there is one list of each length, so the total grows by 1 per step, for ever. The formula 1/(1 − 1) divides by zero.'
         : `The totals grow without bound. The formula 1/(1 − ${k}) = ${f} is not a number of lists. As a <em>count</em>, the formula is nonsense here. The left column of the table is still right.`;
       const where = endless ? `The endless sequence a₁, a₁, a₁, … is always in the last row: after any number of steps there is still something left of it. If a solution of the equation contains such elements, no term of the sum ever catches them.`
-        : mine.length < n ? `Your list has length ${mine.length}, so it is one of the ${L.lists(k, mine.length)} in the row ${term(mine.length)}. More substitution will not move it again.`
+        : mine.length < n ? `Your list has length ${mine.length}, so it is ${L.lists(k, mine.length) === 1n ? 'the only one' : `one of the ${L.lists(k, mine.length)}`} in the row ${term(mine.length)}. More substitution will not move it again.`
         : `Your list has length ${mine.length}, so it is still in the last row${n ? `: ${plural(n, 'element')} taken off, and the rest is ${show(mine.slice(n))}` : ''}. It gets its own row after ${plural(mine.length + 1 - n, 'more step')}.`;
       return `<h4>Unfold the list equation</h4>
 <p>Start with L ≅ 1 + A × L and keep replacing the L on the right by the whole right-hand side.</p>

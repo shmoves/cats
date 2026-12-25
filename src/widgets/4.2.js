@@ -159,7 +159,7 @@ ${grid(square)}
 <li>${verdict(!crowded.length, crowded.length ? `Uniqueness fails. A one-point pretender with values ${crowded[0]} has several places to go, and p and q cannot tell them apart.${crowded.length > 1 ? ` (Crowded squares: ${crowded.length}.)` : ''}` : 'Uniqueness holds: no two points of C have the same values of p and q.')}</li>
 <li>${product ? `<b class="ok">C is a product of A and B.</b> It has exactly ${size} points, one for each pair. What the points are called does not matter.` : `<b>C is not a product.</b> It has ${size} ${size === 1 ? 'point' : 'points'}${size === 6 ? ', the same number as A × B. So the right size is not enough: the projections matter' : ''}.`}</li></ul>
 <div class="table"><table><tr><th>Points in the pretender</th><th>Number of pretenders</th><th>with no m</th><th>with exactly one m</th><th>with several m</th></tr>${rows}</table></div>
-<p>A pretender with n points is a choice of one of the six squares for each point, so there are 6ⁿ of them. ${product ? 'All of them have exactly one m.' : 'For a product, both shaded columns must be 0 in every row.'}</p>`;
+<p>A pretender with n points is a choice of one of the six squares for each point, so there are 6ⁿ of them. ${product ? 'All of them have exactly one m.' : 'For a product, the columns “with no m” and “with several m” must be 0 in every row.'}</p>`;
     }, d => {
       const [k, v] = d.act.split(':');
       if (k === 'load') { counts = [...presets[v]]; which = v; return; }
@@ -180,7 +180,7 @@ ${grid(square)}
       }).join('');
       const losers = cs.filter(c => !ps.includes(c)).map(c => { const d = cs.find(e => !O.le(e, c)); return `<li>${verdict(false, `${nm(c)} is a candidate, but so is ${nm(d)}, and there is no arrow ${nm(d)} → ${nm(c)}. So ${nm(c)} does not serve ${nm(d)}.`)}</li>`; }).join('');
       return `<h4>Products without pairs</h4>
-<p>Each picture is an order, seen as a category: there is one arrow from every object to each object above it that you can reach along the drawn arrows. Choose A and B.</p>
+<p>Each picture is an order, seen as a category: there is one arrow from every object to itself, and one to each object above it that you can reach along the drawn arrows. Choose A and B.</p>
 <div class="bar"><label>Order: <select>${L.ORDERS.map((q, i) => `<option value="${i}"${i === k ? ' selected' : ''}>${q.name}</option>`).join('')}</select></label></div>
 <div class="bar">${button('Choose A', active === 0, 'data-act="0"')}${button('Choose B', active === 1, 'data-act="1"')}</div>
 <svg viewBox="0 0 300 ${H}" style="max-width:380px;margin:auto">${marker}${edges}${dots}</svg>

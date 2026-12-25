@@ -149,9 +149,9 @@ ${code}${svg}<p aria-live="polite" style="min-height:5.5em">${text}</p>
       const S = q => `<code>${show(q)}</code>`, j = (a, b) => `${a} ${sign} ${b}`;
       const l = op(op(x, y), z), r = op(x, op(y, z)), idF = op(e, x), Fid = op(x, e), ok = !s.clash && s.unit !== null;
       const pick = n => select(n, pool.map((p, i) => [i, show(p)]), v[n]);
-      const why = !ok ? `So this does not give a category. What breaks: ${[s.clash && 'associativity', !s.left.length && 'the law f ∘ id = f (no unit on the left)', !s.right.length && 'the law id ∘ f = f (no unit on the right)'].filter(Boolean).join('; ')}.` : 'So this gives a category.';
+      const why = !ok ? `So this does not give a category. What breaks: ${[s.clash && 'associativity', !s.left.length && 'the law f ∘ id = f (no unit on the left)', !s.right.length && 'the law id ∘ f = f (no unit on the right)'].filter(Boolean).join('; ')}.` : e === s.unit ? 'So this gives a category.' : `So this gives a category, but only if id logs ${S(s.unit)}. The e you chose is not the unit.`;
       return `<h4>Which logs make a category?</h4><p>Three composable functions f, g, h log the messages x, y, z. Choose how messages are combined, and what the identity should log.</p>
-<div class="bar"><label>Log type: ${select('k', L.LOGS.map((q, i) => [i, q.name]), k)}</label></div>
+<div class="bar"><label style="max-width:100%">Log type: ${select('k', L.LOGS.map((q, i) => [i, q.name]), k)}</label></div>
 <div class="bar"><label>f logs x = ${pick('x')}</label><label>g logs y = ${pick('y')}</label><label>h logs z = ${pick('z')}</label><label>id logs e = ${pick('e')}</label></div>
 <div class="table"><table><tr><th>Composite</th><th>Its log</th><th>Result</th></tr>
 <tr><td>h ∘ (g ∘ f)</td><td>${j(`(${j('x', 'y')})`, 'z')}</td><td class="${l === r ? '' : 'clash'}">${S(l)}</td></tr><tr><td>(h ∘ g) ∘ f</td><td>${j('x', `(${j('y', 'z')})`)}</td><td class="${l === r ? '' : 'clash'}">${S(r)}</td></tr>

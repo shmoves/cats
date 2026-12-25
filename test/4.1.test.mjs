@@ -19,7 +19,7 @@ test('table categories satisfy the laws, and the order is reflexive and transiti
 });
 
 test('terminal and initial objects of every category', () => {
-  assert.deepEqual(both('Four sets'), ['{a} {★}', '∅']);
+  assert.deepEqual(both('Four sets'), ['{a} {*}', '∅']);
   assert.deepEqual(both('Divisors'), ['12', '1']);
   assert.deepEqual(both('fork'), ['', 'A']);
   assert.deepEqual(both('Two tops'), ['B C', 'A']);

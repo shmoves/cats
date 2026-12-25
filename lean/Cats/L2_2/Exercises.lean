@@ -61,8 +61,8 @@ theorem split_mono {A B : Obj} (f : A ⟶ B) (r : B ⟶ A)
 -- #endregion
 
 -- #region balanced
-theorem mono_split_epi_iso {A B : Obj} (f : A ⟶ B) (s : B ⟶ A)
-    (hs : f ⊚ s = 𝟙 B) (hf : Mono f) : IsIso f := by
+theorem epi_split_mono_iso {A B : Obj} (f : A ⟶ B) (r : B ⟶ A)
+    (hr : r ⊚ f = 𝟙 A) (hf : Epi f) : IsIso f := by
   sorry
 -- #endregion
 

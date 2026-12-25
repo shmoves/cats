@@ -131,8 +131,8 @@ window.CatsLogic3_1 = (() => {
         const [a, b] = cell.split(',').map(Number), h = homs[a][b], more = !done && forever[a][b];
         const label = round ? `Hom(${NODES[a]}, ${NODES[b]})` : `Edges from ${NODES[a]} to ${NODES[b]}`;
         detail = blunt ? (h.length ? `There is a way from ${NODES[a]} to ${NODES[b]}, so ${NODES[a]} ≤ ${NODES[b]}. Which way, and how many, is forgotten.` : `There is no way from ${NODES[a]} to ${NODES[b]}, so ${NODES[a]} ≤ ${NODES[b]} is false.`)
-          : h.length ? `${label}${round && !done ? ' so far' : ''}: ${plural(h.length, round ? 'arrow' : 'edge')}. ${round ? 'Click one to see its path (the numbers give the order of the steps).' : ''}</p><div class="bar">${h.slice(0, 12).map((p, i) => button(nameOf(p), walk === null ? false : walk.from === p.from && walk.walk.join() === p.walk.join(), `data-act="path:${i}"`)).join('')}${h.length > 12 ? `and ${h.length - 12} more` : ''}</div><p>${more ? `${label} is infinite in the free category.` : ''}`
-          : `${label} is empty${round === 0 && a === b ? '. The identity is still missing' : ''}.`;
+          : h.length ? `${label}${round && !done ? ' so far' : ''}: ${plural(h.length, round ? 'arrow' : 'edge')}. ${round ? 'Click one to see its path (the numbers give the order of the steps).' : ''}</p><div class="bar">${h.slice(0, 12).map((p, i) => button(nameOf(p), walk === null ? false : walk.from === p.from && walk.walk.join() === p.walk.join(), `data-act="path:${i}"`)).join('')}${h.length > 12 ? `and ${h.length - 12} more` : ''}</div><p>${more ? `Hom(${NODES[a]}, ${NODES[b]}) is infinite in the free category.` : ''}`
+          : round ? `${label} is empty${done || stopped ? '' : ' so far'}.` : `There is no edge from ${NODES[a]} to ${NODES[b]}${a === b ? '. The identity is still missing' : ''}.`;
       }
       const verdictText = !(done || stopped) ? '' : blunt
         ? `<p>You now see only <em>whether</em> there is a path. This is a relation on the nodes, reflexive and transitive: the reachability preorder.${edges.length ? '' : ' With no edges, each node is related only to itself.'}</p>`
@@ -215,7 +215,7 @@ window.CatsLogic3_1 = (() => {
         return;
       }
       if (d.act === 'merge') {
-        if (!r.preorder) { note = 'Merging needs a preorder. Without transitivity, “related both ways” does not divide the elements into groups. Add the missing arrows first.'; return; }
+        if (!r.preorder) { note = 'Merging needs a preorder. Only then is it certain that “related both ways” divides the elements into groups. Add the missing arrows first.'; return; }
         if (!r.loops.length) { note = 'Nothing to merge: no two different elements are related both ways.'; return; }
         const m = L.merge(n, pairs);
         items = m.classes.map(c => c.map(i => items[i]).join(',')); pairs = m.pairs; which = null;
@@ -249,8 +249,8 @@ window.CatsLogic3_1 = (() => {
       const table = `<div class="table"><table class="grid-table"><tr><th>g · f</th>${names.map((x, i) => `<th scope="col" class="${i === f ? 'hot' : ''}">${x}</th>`).join('')}</tr>${t.map((row, a) => `<tr><th scope="row" class="${a === g ? 'hot' : ''}">${N(a)}</th>${row.map((v, b) => `<td class="${a === g && b === f ? 'hot' : ''}">${button(N(v), a === g && b === f, `data-cell="${a},${b}" aria-label="${N(a)} times ${N(b)} is ${N(v)}"`)}</td>`).join('')}</tr>`).join('')}</table></div>`;
       const [a, b, c] = m.clashes[0] ?? [], stuck = m.inverse.flatMap((v, i) => (v === null ? [N(i)] : []));
       const unitText = m.unit !== null ? `Unit: ${N(m.unit)}. Its row and its column copy the headings. As an arrow, it is the identity.`
-        : m.right.length ? `Unit: no. ${list(m.right.map(N))} is a unit on the right (its column copies the headings), but no element is one on both sides.`
-        : m.left.length ? `Unit: no. ${list(m.left.map(N))} is a unit on the left (its row copies the headings), but no element is one on both sides.`
+        : m.right.length ? `Unit: no. On the right there is: ${list(m.right.map(N))} (the column copies the headings). But no element is a unit on both sides.`
+        : m.left.length ? `Unit: no. On the left there is: ${list(m.left.map(N))} (the row copies the headings). But no element is a unit on both sides.`
         : 'Unit: no element leaves all others unchanged. The object has no identity arrow.';
       return `<h4>One table, two readings</h4>
 <p>Click a cell of the table to choose g (row) and f (column). The picture shows the same pair as arrows. You can also change the entry and see which laws survive.</p>

@@ -174,7 +174,7 @@ ${draw()}
 <div class="table"><table>${stored}</table></div>
 <div class="bar"><b>Read:</b>${button('as int', read === 'int', 'data-act="read:int"')}${button('as bool', read === 'bool', 'data-act="read:bool"')}</div>
 <p aria-live="polite">${read ? result(read) : 'Now read it, as either type.'}</p>
-<p><small>A model of a common machine: an int has 4 bytes, lowest byte first; a bool has 1 byte. In C++, reading the wrong member is undefined behaviour, so even these results are not promised.</small></p>`;
+<p><small>A model of a common machine: an int has 4 bytes, lowest byte first; a bool has 1 byte. The languages promise less than this: C leaves some of the bytes unspecified, and in C++ reading the wrong member is undefined behaviour.</small></p>`;
     }, a => {
       const [k, v] = a.act.split(':');
       if (k === 'mode') mode = v; else if (k === 'int') writeI(+v); else if (k === 'bool') writeB(v === 'true'); else read = v;
@@ -196,7 +196,7 @@ ${draw()}
       for (const t of o.items) {
         const [x, y] = at(t), role = [t === A ? 'A' : '', t === B ? 'B' : ''].filter(Boolean).join(' = '), cand = candidates.includes(t);
         const style = t === best ? 'stroke:var(--good);stroke-width:4;fill:var(--cat-bg)' : cand ? 'stroke:var(--cat);stroke-width:2;fill:var(--cat-bg)' : '';
-        s += `<g class="dot" role="button" tabindex="0" aria-pressed="${!!role}" aria-label="${t.replaceAll('"', '&quot;')}${role ? `, chosen as ${role}` : ''}${t === best ? ', best candidate' : cand ? ', candidate' : ''}" data-dot="${o.items.indexOf(t)}"><circle cx="${x}" cy="${y}" r="17" style="${style}"/><text x="${x}" y="${y + 4.5}">${t}</text>${role ? `<text x="${x + w(t) + 8}" y="${y - 12}" style="font-weight:700;fill:var(--set);text-anchor:start">${role}</text>` : ''}</g>`;
+        s += `<g class="dot" role="button" tabindex="0" aria-pressed="${!!role}" aria-label="${t.replaceAll('"', '&quot;')}${role ? `, chosen as ${role}` : ''}${t === best ? ', best candidate' : cand ? ', candidate' : ''}" data-dot="${o.items.indexOf(t)}"><circle cx="${x}" cy="${y}" r="17" style="${style}"/><text x="${x}" y="${y + 4.5}">${t}</text>${role ? `<text x="${x < 180 ? x - w(t) - 8 : x + w(t) + 8}" y="${y - 12}" style="font-weight:700;fill:var(--set);text-anchor:${x < 180 ? 'end' : 'start'}">${role}</text>` : ''}</g>`;
       }
       s += '</svg>';
       const name = up ? 'coproduct' : 'product', rel = (a, b) => (up ? `${a} ${o.sign} ${b}` : `${b} ${o.sign} ${a}`), other = candidates.filter(c => c !== best);
@@ -204,7 +204,7 @@ ${draw()}
       if (!candidates.length) msg = `<b class="no">No candidates at all.</b> Nothing lies ${up ? 'above' : 'below'} both ${A} and ${B}, so there is not even a first arrow to draw. ${A} and ${B} have no ${name}.`;
       else if (best === null) msg = `<b class="no">Candidates, but no best one.</b> ${and(candidates)} each lie ${up ? 'above' : 'below'} both ${A} and ${B}, and none of them has an arrow ${up ? 'to' : 'from'} all the others. So ${A} and ${B} have no ${name}.`;
       else {
-        const why = A === B ? `Here A and B are the same object, and the ${name} is that object again. There is no room for tags: an order has at most one arrow from ${A} to anything, so i and j must be equal.`
+        const why = A === B ? `Here A and B are the same object, and the ${name} is that object again. ${up ? `There is no room for tags: an order has at most one arrow from ${A} to anything, so i and j must be equal.` : `There is no room for pairs: an order has at most one arrow from anything to ${A}, so p and q must be equal.`}`
           : best === A || best === B ? `One of the two already lies ${up ? 'above' : 'below'} the other, so it wins itself.` : '';
         msg = `<b class="ok">The ${name} of ${A} and ${B} is ${best}</b>: ${o[up ? 'up' : 'down']}. ${other.length ? `${other.length > 1 ? `The other candidates are ${and(other)}` : `The only other candidate is ${other[0]}`}, and there is an arrow ${up ? 'from' : 'to'} ${best}${other.length > 1 ? ' for each' : ''}: ${other.map(c => rel(best, c)).join('; ')}.` : 'It is the only candidate.'} ${why}`;
       }

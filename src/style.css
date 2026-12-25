@@ -53,7 +53,7 @@ pre code { padding: 0; background: none; font-size: .82rem; }
 .box.cat { background: var(--cat-bg); border-color: transparent; } .box.cat .box-label b { color: var(--cat); }
 .box.trap { background: var(--warn-bg); border-color: transparent; } .box.trap .box-label b { color: var(--bad); }
 .primer summary { cursor: pointer; font: .95rem var(--sans); }
-.pair { display: grid; gap: 1rem; margin: 1.4rem 0; } .pair .box { margin: 0; }
+.pair { display: grid; gap: 1rem; margin: 1.4rem 0; } .pair .box { margin: 0; } .pair > * { min-width: 0; }
 @media (min-width: 44rem) { .pair { grid-template-columns: 1fr 1fr; } }
 .table { overflow-x: auto; margin: 1.3rem 0; } table { border-collapse: collapse; font-size: .9rem; line-height: 1.45; width: 100%; }
 th, td { text-align: left; vertical-align: top; padding: .5rem .7rem; border-bottom: 1px solid var(--line); } th { font-weight: 600; }

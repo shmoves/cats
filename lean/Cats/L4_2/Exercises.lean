@@ -14,6 +14,7 @@ New in this file:
 import Cats.L4_2.Defs
 namespace Cats.L4_2.Exercises
 open Cats Cats.L2_1 Cats.L4_2
+open Cats.L4_1 (Op NatLe IsTerminal)
 
 universe u v
 variable {Obj : Type u} [Category.{u, v} Obj]
@@ -63,10 +64,12 @@ theorem self_mediator {A B : Obj} (c : Candidate A B) (hc : IsProduct c)
 -- #endregion
 
 -- #region product_unique
-/-- You may use `self_mediator` from above, even while it still contains `sorry`. -/
+/-- The last part says that `m` is the only arrow that respects the projections.
+You may use `self_mediator` from above, even while it still contains `sorry`. -/
 theorem product_unique {A B : Obj} (c d : Candidate A B)
     (hc : IsProduct c) (hd : IsProduct d) :
-    ∃ m : c.obj ⟶ d.obj, Factorises c d m ∧ IsIso m := by
+    ∃ m : c.obj ⟶ d.obj, Factorises c d m ∧ IsIso m ∧
+      ∀ m' : c.obj ⟶ d.obj, Factorises c d m' → m' = m := by
   sorry
 -- #endregion
 

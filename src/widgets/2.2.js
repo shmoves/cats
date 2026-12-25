@@ -92,7 +92,7 @@ ${drawSets([{ name: 'C', items: h[0].map((_, i) => z(i)) }, { name: 'A', items: 
         : '<p><em>This form has no questions.</em></p>';
       const status = done
         ? `${verdict(true, `<b>Complete:</b> ${qs.length ? (qs.length === 1 ? 'the only question is answered' : `all ${qs.length} questions are answered`) : 'all 0 of 0 questions are answered'}. So this is a function ${code(`${src} → ${tgt}`)}.`)} In Lean: ${code(M.lean(src, ans, tgt).replace(/>/g, '&gt;'))}`
-        : verdict(false, opts.length ? `<b>Not a function yet:</b> ${qs.length === 1 ? 'the question is still open' : `${open} of ${qs.length} questions ${open === 1 ? 'is' : 'are'} still open`}. A function must be total.` : '<b>Not a function, and never will be:</b> the question cannot be answered.');
+        : verdict(false, opts.length ? `<b>Not a function yet:</b> ${qs.length === 1 ? 'the question is still open' : `${open} of ${qs.length} questions ${open === 1 ? 'is' : 'are'} still open`}. A function must be total.` : `<b>Not a function, and never will be:</b> the ${qs.length === 1 ? 'question' : 'questions'} cannot be answered.`);
       const rows = [...L.functions(qs.length, opts.length)];
       const listing = !all ? '' : !n ? '<p>There is nothing to list.</p>'
         : !qs.length ? '<p>The list has one entry: the function with an empty table.</p>'

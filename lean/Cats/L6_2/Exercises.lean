@@ -41,23 +41,19 @@ theorem mapOption_comp {A B C : Type} (g : B → C) (f : A → B) (m : Option A)
   sorry
 -- #endregion
 
--- #region dropMap_laws
-theorem dropMap_comp {A B C : Type} (g : B → C) (f : A → B) :
-    dropMap (g ∘ f) = dropMap g ∘ dropMap f := by
-  sorry
-
-theorem dropMap_not_id : ¬ ∀ (A : Type) (m : Option A), dropMap id m = m := by
-  sorry
--- #endregion
-
 /-! ### The theorem for free, and why it needs parametricity -/
 
 -- #region free_comp
-/-- `squares` is the free theorem: `fmap` turns commuting squares into commuting squares. -/
+/-- Two uses of `param`, one for part 2 and one for part 3. -/
 theorem free_comp {F : Type → Type} (fmap : {A B : Type} → (A → B) → F A → F B)
     (fmap_id : ∀ A : Type, fmap (id : A → A) = id)
-    (squares : ∀ {A B C D : Type} (p : A → B) (k : B → D) (h : A → C) (q : C → D),
-      k ∘ p = q ∘ h → fmap k ∘ fmap p = fmap q ∘ fmap h)
+    -- extending a relation to containers, and fact (E)
+    (Lift : {A A' : Type} → (A → A' → Prop) → (F A → F A' → Prop))
+    (lift_eq : ∀ {A : Type} (m m' : F A), Lift Eq m m' ↔ m = m')
+    -- fact (P)
+    (param : ∀ {A A' B B' : Type} (R : A → A' → Prop) (S : B → B' → Prop)
+      (u : A → B) (v : A' → B'), (∀ a a', R a a' → S (u a) (v a')) →
+      ∀ m m', Lift R m m' → Lift S (fmap u m) (fmap v m'))
     {A B C : Type} (g : B → C) (f : A → B) :
     fmap (g ∘ f) = fmap g ∘ fmap f := by
   sorry

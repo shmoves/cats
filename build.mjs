@@ -186,6 +186,10 @@ function checkLinks(name, html) {
   for (const [, h] of html.matchAll(/href="#([^"]+)"/g)) if (!ids.includes(h)) throw new Error(`${name}: broken link #${h}`);
 }
 
+// Links between chapters can only be checked once all of them are built.
+const built = {};
+const idsOf = html => new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]));
+
 rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, 'katex/fonts'), { recursive: true });
 cpSync(join(root, 'node_modules/katex/dist/katex.min.css'), join(out, 'katex/katex.min.css'));
@@ -205,6 +209,7 @@ for (const lec of lectures) {
   const head = `<header class="chapter"><p>Lecture ${lec.id}</p><h1>${esc(lec.title)}</h1><p><a href="https://www.youtube.com/watch?v=${lec.video}">Watch the lecture on YouTube</a>. Times such as <span class="ts">12:30</span> jump to that moment in it.</p></header>`;
   const html = page({ title: `${lec.id} ${lec.title}`, main: head + body, nav, script: existsSync(join(root, `src/widgets/${lec.id}.js`)) ? `<script src="widgets/${lec.id}.js"></script>\n` : '' });
   checkLinks(src, html);
+  built[lec.url] = html;
   writeFileSync(join(out, lec.url), html);
   console.log(`${lec.id}: ${env.exercises.length} exercises, ${env.widgets.size} kinds of widget, ${body.replace(/<[^>]+>/g, ' ').split(/\s+/).length} words`);
 }
@@ -222,3 +227,12 @@ const gloss = { video: '', toc: [], exercises: [], widgets: new Set() };
 const glossHtml = page({ title: 'Glossary', cls: 'home', main: md.render(read('content/glossary.md').trimEnd() + '\n' + lectures.map(l => `content/glossary/${l.id}.md`).filter(f => existsSync(join(root, f))).map(f => read(f).trim() + '\n').join(''), gloss) });
 checkLinks('glossary', glossHtml);
 writeFileSync(join(out, 'glossary.html'), glossHtml);
+built['glossary.html'] = glossHtml;
+
+if (!process.env.ONLY) {
+  const bad = [];
+  for (const [from, html] of Object.entries(built))
+    for (const [, to, id] of html.matchAll(/href="([\w.]+\.html)(?:#([^"]+))?"/g))
+      if (to !== 'index.html' && (!built[to] || (id && !idsOf(built[to]).has(id)))) bad.push(`${from}: broken link ${to}${id ? '#' + id : ''}`);
+  if (bad.length) throw new Error([...new Set(bad)].join('\n'));
+}

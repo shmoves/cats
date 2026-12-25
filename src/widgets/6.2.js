@@ -65,12 +65,12 @@ window.CatsLogic6_2 = (() => {
   // Reading equation e backwards is impossible if its right side does not fix all variables.
   const undetermined = (e, back) => back && vars(e.l).some(v => !vars(e.r).includes(v));
   const LIMIT = 13;
-  function moves(t, e, back) {
+  function moves(t, e, back, limit = LIMIT) {
     if (undetermined(e, back)) return [];
     const [from, to] = back ? [e.r, e.l] : [e.l, e.r], out = [];
     const walk = (s, rebuild) => {
       const env = match(from, s);
-      if (env) { const part = fill(to, env), whole = rebuild(part); if (size(whole) <= LIMIT) out.push({ at: s, part, whole }); }
+      if (env) { const part = fill(to, env), whole = rebuild(part); if (size(whole) <= limit) out.push({ at: s, part, whole }); }
       if (Array.isArray(s)) for (let i = 1; i < s.length; i++) walk(s[i], u => rebuild(s.map((v, j) => (j === i ? u : v))));
     };
     walk(t, u => u);
@@ -193,9 +193,9 @@ ${kind === 'counts' ? row('Counter at the end', 'counter', b => b.counter) : ''}
       const G = L.GOALS[goal], E = L.EQUATIONS[eq], stuck = L.undetermined(E, back), done = L.same(now(0), now(1));
       const [from, to] = back ? [E.r, E.l] : [E.l, E.r];
       const side = s => {
-        const ms = L.moves(now(s), E, back);
+        const ms = L.moves(now(s), E, back), hidden = L.moves(now(s), E, back, Infinity).length > ms.length;
         return `<div><b>${s ? 'Right' : 'Left'} side now</b>${pre(L.show(now(s)))}
-<div class="bar">${ms.map((m, i) => button(`${L.show(m.at)} ⇒ ${L.show(m.part)}`, null, `data-act="go:${s}:${i}" aria-label="on the ${s ? 'right' : 'left'} side, replace ${L.show(m.at)} by ${L.show(m.part)}"`)).join('') || '<span>No place to use the chosen equation here.</span>'}</div>
+<div class="bar">${ms.map((m, i) => button(`${L.show(m.at)} ⇒ ${L.show(m.part)}`, null, `data-act="go:${s}:${i}" aria-label="on the ${s ? 'right' : 'left'} side, replace ${L.show(m.at)} by ${L.show(m.part)}"`)).join('') || (hidden ? '' : '<span>No place to use the chosen equation here.</span>')}${hidden ? '<span>Some steps are left out, because the expression would become too long for this tool.</span>' : ''}</div>
 <div class="bar">${chain[s].length ? button('Undo last step on this side', null, `data-act="undo:${s}"`) : ''}</div></div>`;
       };
       let proof = '';
@@ -207,7 +207,7 @@ ${kind === 'counts' ? row('Counter at the end', 'counter', b => b.counter) : ''}
 ${r.length ? '<p>Your steps on the right side appear in reverse order and in the other direction. What you did there as inlining is refactoring when read from the left, and the other way round.</p>' : '<p>You worked from the left side only, so the chain has exactly the steps you took.</p>'}`;
       }
       return `<h4>Prove it by replacing equals with equals</h4>
-<p>Pick an equation and a direction. The buttons under each side show every place where it can be used. Change either side until both are the same.</p>
+<p>Pick an equation and a direction. The buttons under each side show the places where it can be used. Change either side until both are the same.</p>
 <div class="bar">${L.GOALS.map((g, i) => button(g.name, i === goal, `data-act="goal:${i}"`)).join('')}</div>
 <p>Claim: ${code(`${L.show(G.l)} = ${L.show(G.r)}`)}</p>
 <div class="bar">${L.EQUATIONS.map((e, i) => button(`${L.showPattern(e.l)} = ${L.showPattern(e.r)}`, i === eq, `data-act="eq:${i}"`)).join('')}</div>

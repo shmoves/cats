@@ -197,11 +197,6 @@ def readerFunctor (R : Type) : Functor Type Type where
 
 /-! ## Candidates that are not functors -/
 
--- #region dropMap
-/-- It has the right type for an `fmap`, and forgets everything. -/
-def dropMap {A B : Type} (_f : A → B) : Option A → Option B := fun _ => none
--- #endregion
-
 -- #region spyMap
 open Classical in
 /-- Looks at the *types*: works properly if `A = B`, and forgets everything otherwise.

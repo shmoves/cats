@@ -2,7 +2,7 @@
 
 An interactive companion to Bartosz Milewski's [Category Theory I](https://www.youtube.com/playlist?list=PLbgaMIhjbmEnaH_LTkxLI7FMa2HsnawM_) lectures, for computer scientists. It keeps the language of sets (elements) apart from the language of categories (arrows), and uses Lean 4 for code.
 
-Written so far: Lecture 2.1.
+Written so far: Lectures 1.1 to 6.2.
 
 ## Read it
 
@@ -15,16 +15,16 @@ After the install, no internet is needed (except for the video links). You can a
 
 ## Do the Lean exercises
 
-Open the `lean/` folder in an editor with Lean 4 support and replace the `sorry`s in `Cats/L2_1/Exercises.lean`. Solutions are in `Solutions.lean` next to it. `lake build` in `lean/` checks everything. There is no Mathlib dependency; all definitions are in this repository.
+Open the `lean/` folder in an editor with Lean 4 support and replace the `sorry`s in `Cats/L2_1/Exercises.lean`, or in the folder of another lecture. Solutions are in `Solutions.lean` next to it. `lake build` in `lean/` checks everything. There is no Mathlib dependency; all definitions are in this repository.
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `content/2.1.md` | One file per lecture |
+| `content/*.md` | One file per lecture. `AUTHORING.md` says how they are written |
 | `content/glossary.md`, `content/lectures.json` | Glossary, list of lectures |
 | `lean/Cats/` | Definitions, exercises, solutions |
-| `src/` | Styles, page script, interactive parts |
+| `src/` | Styles, page script, interactive parts (shared in `widgets.js`, per lecture in `widgets/`) |
 | `build.mjs`, `serve.mjs` | Generator and local server |
 | `test/` | Tests for the maths behind the interactive parts (`npm test`) |
 

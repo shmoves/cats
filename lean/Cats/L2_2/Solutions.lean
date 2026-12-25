@@ -78,11 +78,11 @@ theorem retraction {A B : Type} (f : A → B) (inj : Injective f) (a₀ : A) :
 -- #endregion
 
 -- #region balanced
-theorem mono_split_epi_iso {A B : Obj} (f : A ⟶ B) (s : B ⟶ A)
-    (hs : f ⊚ s = 𝟙 B) (hf : Mono f) : IsIso f := by
-  refine ⟨s, ?_, hs⟩
-  apply hf                       -- enough: f ⊚ (s ⊚ f) = f ⊚ 𝟙 A
-  rw [← Category.assoc, hs, Category.id_comp, Category.comp_id]
+theorem epi_split_mono_iso {A B : Obj} (f : A ⟶ B) (r : B ⟶ A)
+    (hr : r ⊚ f = 𝟙 A) (hf : Epi f) : IsIso f := by
+  refine ⟨r, hr, ?_⟩
+  apply hf                       -- enough: (f ⊚ r) ⊚ f = 𝟙 B ⊚ f
+  rw [Category.assoc, hr, Category.comp_id, Category.id_comp]
 -- #endregion
 
 -- #region zero_one

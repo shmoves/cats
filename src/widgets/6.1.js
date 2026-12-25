@@ -167,7 +167,7 @@ window.CatsLogic6_1 = (() => {
     verdict(p.injObj, p.injObj ? 'Injective on objects: no two objects are merged.' : `Not injective on objects: ${p.merge[0]} and ${p.merge[1]} go to the same object.`),
     verdict(p.surjObj, p.surjObj ? 'Surjective on objects: every object of D is hit.' : `Not surjective on objects: ${p.missed.join(', ')} ${p.missed.length > 1 ? 'are' : 'is'} not hit.`),
     verdict(p.faithful, p.faithful ? 'Faithful: within each hom-set, different arrows stay different.' : `Not faithful: ${id(p.clash.p)} and ${id(p.clash.q)}, both ${p.clash.x} → ${p.clash.y}, go to the same arrow ${id(p.clash.both)}.`),
-    verdict(p.full, p.full ? 'Full: between F-images of objects, every arrow of D comes from C.' : `Not full: ${id(p.gap.k)} runs from F${p.gap.x} to F${p.gap.y}, but it is not F of any arrow ${p.gap.x} → ${p.gap.y}.`),
+    verdict(p.full, p.full ? 'Full: for any two objects of C, every arrow of D between their images is F of an arrow between them.' : `Not full: ${id(p.gap.k)} runs from F${p.gap.x} to F${p.gap.y}, but it is not F of any arrow ${p.gap.x} → ${p.gap.y}.`),
   ].map(l => `<li>${l}</li>`).join('');
 
   const PRESETS = {
@@ -212,11 +212,11 @@ window.CatsLogic6_1 = (() => {
 <div class="bar">${Object.keys(PRESETS).map(k => button(k, k === which, `data-act="load:${k}"`)).join('')}</div>
 <div class="bar"><label>C: <select data-pick="C">${options(Object.entries(L.source).map(([k, x]) => [k, x.name]), c)}</select></label><label>D: <select data-pick="D">${options(Object.entries(L.target).map(([k, x]) => [k, x.name]), d)}</select></label></div>
 ${pictures(C, D, F, hot, true)}
-${hot ? `<p>Selected: F(${id(hot)}) = ${id(F.arr[hot])}${F.arr[hot].startsWith('id') ? `, the identity. The arrow has shrunk to the point ${F.arr[hot].slice(2)}.` : '.'}</p>` : ''}
+${hot ? `<p>Selected: F(${id(hot)}) = ${id(F.arr[hot])}${!hot.startsWith('id') && F.arr[hot].startsWith('id') && L.fits(C, D, F, hot) ? `, the identity. The arrow has shrunk to the point ${F.arr[hot].slice(2)}.` : '.'}</p>` : ''}
 <div class="table"><table><tr><th>In C</th><th>goes to</th><th></th></tr>${C.objects.map(([o]) => `<tr><td>${o}</td><td><select data-pick="obj:${o}" aria-label="image of the object ${o}">${options(D.objects.map(([x]) => [x, x]), F.obj[o])}</select></td><td></td></tr>`).join('')}${rows}</table></div>
 <ul class="checks" aria-live="polite">${lines.map(l => `<li>${l}</li>`).join('')}<li><b>${r.lawful ? `So this is a functor${constant ? ', and a constant one: a single object and its identity are all that is left' : ''}.` : 'So this is not a functor.'}</b></li>${p ? propLines(p) : ''}</ul>
 <div class="bar">${button('Next functor C → D', null, 'data-act="next"')}${button(n ? 'Hide the count' : 'Count them all', null, 'data-act="count"')}</div>
-${n ? `<p>There are ${n.objectMaps} ways to map the objects. Of these, ${n.extend} can be completed to a functor, and ${n.several} of them in more than one way. Counting every choice for the arrows (identities too) in which the types fit gives ${n.all}. The laws hold for ${n.lawful} of those. ${n.all === n.lawful ? 'Here the types already force the laws.' : 'So fitting types are not enough.'}</p>` : ''}`;
+${n ? `<p>Number of ways to map the objects: ${n.objectMaps}. Of these, ${n.extend} can be completed to a functor, and ${n.several} of them in more than one way. Counting every choice for the arrows (identities too) in which the types fit gives ${n.all}. The laws hold for ${n.lawful} of those. ${n.all === n.lawful ? 'Here the types already force the laws.' : 'So fitting types are not enough.'}</p>` : ''}`;
     }, s => {
       if (s.arrow) return void (hot = s.arrow);
       if (s.act === 'count') return void (counted = !counted);

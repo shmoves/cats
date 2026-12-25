@@ -19,16 +19,6 @@ open Cats Cats.L1_2
 universe u v
 variable {Obj : Type u} [Category.{u, v} Obj]
 
-/-! ### Russell and the barber: one argument -/
-
--- #region no_barber
-/-- Read `shaves b x` as "b shaves x". Nobody shaves exactly those who do not shave themselves.
-Read `rel b x` as "x is an element of b" instead, and this is Russell's paradox. -/
-theorem no_barber {X : Type} (rel : X → X → Prop) :
-    ¬ ∃ b, ∀ x, rel b x ↔ ¬ rel x x := by
-  sorry
--- #endregion
-
 /-! ### Identities, in any category -/
 
 -- #region id_unique

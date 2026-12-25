@@ -22,8 +22,8 @@ window.CatsLogic4_1 = (() => {
   };
   const winners = (C, dir) => C.objects.map(o => o[0]).filter(T => test(C, T, dir).passes);
 
-  const setObjects = [['∅', 0, 0], ['{a}', 1.4, -.9], ['{★}', 1.4, .9], ['{0,1}', 2.8, 0]];
-  const setContents = { '∅': [], '{a}': ['a'], '{★}': ['★'], '{0,1}': ['0', '1'] };
+  const setObjects = [['∅', 0, 0], ['{a}', 1.4, -.9], ['{*}', 1.4, .9], ['{0,1}', 2.8, 0]];
+  const setContents = { '∅': [], '{a}': ['a'], '{*}': ['*'], '{0,1}': ['0', '1'] };
   const CATEGORIES = [
     fromSets({ name: 'Four sets, all functions', objects: setObjects,
       note: 'Two different objects pass the terminal test. Both have one element, but the test never mentions elements: it only counts arrows.' }, setContents),
@@ -164,7 +164,7 @@ ${n ? drawSets([{ name: 'A', items: A }, { name: 'B', items: B }], arrows, () =>
         last.steps.forEach((f, i) => { const next = new Set(); f.forEach((t, j) => { if (at.has(j)) next.add(t); arrows.push({ from: [i, j], to: [i + 1, t], cls: at.has(j) ? 'a' : '' }); }); at = next; });
         picture = drawSets(cols, arrows, () => false, null);
       }
-      const text = possible === 0 ? 'There is no path at all. The last step would have to send some element into the empty set. Existence fails, so ∅ is not terminal.'
+      const text = possible === 0 ? 'There is no path at all. X has an element, and some step would have to send it into an empty set. Existence fails, so ∅ is not terminal.'
         : !walks ? 'Take a walk. All steps are composed into a single arrow X → T, and the table counts which arrow you got.'
         : n === 0 ? `Out of the empty set there is only one function to any target, so every path gives the same arrow${m === 2 ? ', even to Bool: “always true” and “always false” are the same function on ∅' : ''}. This is ∅ being initial.`
         : m === 1 ? `${plural(walks, 'walk')}, one arrow. The steps in between do not matter: there is only one arrow X → T to arrive at.`
