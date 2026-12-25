@@ -18,30 +18,6 @@ theorem toList_first (A : Type) (x : A) (xs : List A) :
     (toList.vcomp first).app A (x :: xs) = [x] := rfl
 -- #endregion
 
--- #region nat_iso
-/-- `IsIso (Obj := …) α` is the definition of Lecture 2.1, used in the functor category. -/
-theorem isIso_iff_components {F G : Functor C D} (α : NatTrans F G) :
-    IsIso (Obj := Functor C D) α ↔ ∀ A, IsIso (α.app A) := by
-  constructor
-  · intro ⟨β, ba, ab⟩ A
-    -- two equal transformations have equal components
-    exact ⟨β.app A, congrFun (congrArg NatTrans.app ba) A, congrFun (congrArg NatTrans.app ab) A⟩
-  · intro h
-    -- `choose` one inverse for each object
-    let inv := fun A => (h A).choose
-    have left  : ∀ A, inv A ⊚ α.app A = 𝟙 (F.obj A) := fun A => (h A).choose_spec.1
-    have right : ∀ A, α.app A ⊚ inv A = 𝟙 (G.obj A) := fun A => (h A).choose_spec.2
-    let β : NatTrans G F := {
-      app := inv
-      naturality := fun {A B} f =>
-        calc F.map f ⊚ inv A
-            = (inv B ⊚ α.app B) ⊚ (F.map f ⊚ inv A) := by rw [left, Category.id_comp]
-          _ = inv B ⊚ ((α.app B ⊚ F.map f) ⊚ inv A) := by simp only [Category.assoc]
-          _ = inv B ⊚ ((G.map f ⊚ α.app A) ⊚ inv A) := by rw [α.naturality]
-          _ = inv B ⊚ G.map f := by rw [Category.assoc, right, Category.comp_id] }
-    exact ⟨β, NatTrans.ext left, NatTrans.ext right⟩
--- #endregion
-
 -- #region hcomp_natural
 theorem hcomp_natural {G G' : Functor D E} {F F' : Functor C D} (β : NatTrans G G')
     (α : NatTrans F F') {A B : C} (f : A ⟶ B) :
@@ -68,26 +44,6 @@ theorem outside_first {G G' : Functor D E} {F F' : Functor C D} (β : NatTrans G
 theorem whisker_is_hcomp (G : Functor D E) {F F' : Functor C D} (α : NatTrans F F') :
     hcomp (NatTrans.id G) α = whiskerL G α :=
   NatTrans.ext fun _ => Category.id_comp _
--- #endregion
-
--- #region spoiler
-/-- `Option Unit` has two values, `none` and `some ()`. -/
-theorem option_small : ∃ a b : Option Unit, ∀ x, x = a ∨ x = b :=
-  ⟨none, some (), fun x => by cases x <;> simp⟩
-
-/-- `List Unit` has more than two: `[]`, `[()]`, `[(), ()]`. -/
-theorem list_big : ¬ ∃ a b : List Unit, ∀ x, x = a ∨ x = b := by
-  rintro ⟨a, b, h⟩
-  rcases h [] with h0 | h0 <;> rcases h [()] with h1 | h1 <;> rcases h [(), ()] with h2 | h2 <;>
-    simp_all
-
-theorem inside_then_outside :
-    spoiler (Option Unit) (Option.map (first.app Unit) (some [()])) = none := by
-  unfold spoiler; rw [ite_eq_left option_small]
-
-theorem outside_then_inside :
-    Option.map (first.app Unit) (spoiler (List Unit) (some [()])) = some (some ()) := by
-  unfold spoiler; rw [ite_eq_right list_big]; rfl
 -- #endregion
 
 -- #region interchange

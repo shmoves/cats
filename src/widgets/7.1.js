@@ -105,7 +105,7 @@ window.CatsLogic7_1 = (() => {
       let msg;
       if (ok) {
         const c = L.numbers(x);
-        msg = `<b class="ok">It fits.</b> ${n} ${n === 1 ? 'layer' : 'layers'}, ${n} ${n === 1 ? 'map' : 'maps'}. Result: ${code(L.show(out))}. ${c ? `Only the ${c === 1 ? 'number has' : 'numbers have'} changed. All boxes are as they were.` : 'There is no number in this value, so nothing happened. That is what the identity law and the types demand, not an error.'}`;
+        msg = `<b class="ok">It fits.</b> ${n} ${n === 1 ? 'layer' : 'layers'}, ${n} ${n === 1 ? 'map' : 'maps'}. Result: ${code(L.show(out))}. ${c ? `Only the ${c === 1 ? 'number has' : 'numbers have'} changed. All boxes are as they were.` : 'There is no number in this value, so nothing has changed. That is no error: an empty container of numbers becomes an empty container of numbers.'}`;
       } else if (k < n) msg = `<b class="no">Type error.</b> ${k ? `After ${k} ${k === 1 ? 'map' : 'maps'} you are inside ${k} ${k === 1 ? 'layer' : 'layers'}` : 'Without any map you are still outside'}, and what you find there has type ${code(inside)}. But ${code('sq')} wants a ${code('Nat')}. You need ${n - k} more.`;
       else msg = `<b class="no">Type error.</b> After ${n} ${n === 1 ? 'map' : 'maps'} you have reached the numbers. The next ${code('map')} would need a container, and a ${code('Nat')} is none.`;
       return `<h4>One map for each layer</h4>
@@ -135,7 +135,7 @@ ${layers.map((l, j) => `<div class="bar"><span>Layer ${j + 1}${j === 0 ? ' (oute
       const draw = (p, q, cls) => {
         const A = C.get(p), B = D.get(q), [x1, y1] = at(A.from, B.from), [x2, y2] = at(A.to, B.to), l = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / l, uy = (y2 - y1) / l;
         const mover = A.identity ? B : A, E = A.identity ? D : C, mates = E.arrows.filter(z => z.from === mover.from && z.to === mover.to), far = Math.abs(E.objects.indexOf(mover.to) - E.objects.indexOf(mover.from)) > 1;
-        const bend = !A.identity && !B.identity ? 0 : far ? 62 : mates.length > 1 ? (mates.indexOf(mover) ? 30 : -30) : 0;
+        const bend = !A.identity && !B.identity ? (p === 'h' && q === 'w' ? 85 : 0) : far ? 62 : mates.length > 1 ? (mates.indexOf(mover) ? 30 : -30) : 0;
         const cx = (x1 + x2) / 2 + uy * bend, cy = (y1 + y2) / 2 - ux * bend;
         const cut = (x, y, k) => { const m = Math.hypot(cx - x, cy - y); return `${(x + (cx - x) / m * k).toFixed(1)},${(y + (cy - y) / m * k).toFixed(1)}`; };
         return `<g class="map ${cls}"><path d="M${cut(x1, y1, 25)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${cut(x2, y2, 27)}" marker-end="url(#mh)"/></g>`;
@@ -211,15 +211,15 @@ ${svg}
         return `<tr><td>${pair(A, B, z)}</td><td>${A[a]} ↦ <b>${A2[f[a]]}</b></td><td>${B[b]} ↦ <b>${B2[g[b]]}</b></td><td><div class="bar" style="margin:0">${points.map((w, j) => button(pair(A2, B2, w), m[i] === j, `data-act="m:${i}:${j}" aria-label="send ${pair(A, B, z)} to ${pair(A2, B2, w)}"`)).join('')}</div></td><td>${r ? `${verdict(r.left, 'left')} ${verdict(r.right, 'right')}` : 'choose'}</td></tr>`;
       };
       const flip = (X, Y, h, key) => X.map((x, i) => button(`${x} ↦ ${Y[h[i]]}`, null, `data-act="${key}:${i}"`)).join('');
-      const msg = done ? `<b class="ok">Both triangles commute at every point.</b> This m is f × g, and it is the only one. Read down the table: m(a, b) = (f(a), g(b)). Nobody put this formula in. The two triangles forced it.`
-        : left < 4 && !bad ? `${4 - left} of 4 points to go. The left triangle fixes the first part of m(z), the right one fixes the second.`
-        : `${bad} of your choices ${bad === 1 ? 'breaks' : 'break'} a triangle. “Left” is the equation p′(m(z)) = f(p(z)), “right” is q′(m(z)) = g(q(z)).`;
-      return `<h4>Build f × g from the triangles</h4>
-<p>f and g are given; click a value to change it. Then choose m(z) for every point z of A × B so that both triangles hold.</p>
+      const msg = done ? `<b class="ok">Both squares commute at every point.</b> This m is f × g, and it is the only one. Read down the table: m(a, b) = (f(a), g(b)). Nobody put this formula in. The two squares forced it.`
+        : left < 4 && !bad ? `${4 - left} of 4 points to go. The left square fixes the first part of m(z), the right one fixes the second.`
+        : `${bad} of your choices ${bad === 1 ? 'breaks' : 'break'} a square. “Left” is the equation p′(m(z)) = f(p(z)), “right” is q′(m(z)) = g(q(z)).`;
+      return `<h4>Build f × g from the two squares</h4>
+<p>f and g are given; click a value to change it. Then choose m(z) for every point z of A × B so that both squares commute.</p>
 <div class="bar"><span>f : A → A′</span>${flip(A, A2, f, 'f')}</div><div class="bar"><span>g : B → B′</span>${flip(B, B2, g, 'g')}</div>
-<div class="table"><table><tr><th>z</th><th>f(p(z))</th><th>g(q(z))</th><th>your m(z)</th><th>triangles</th></tr>${points.map(row).join('')}</table></div>
+<div class="table"><table><tr><th>z</th><th>f(p(z))</th><th>g(q(z))</th><th>your m(z)</th><th>squares</th></tr>${points.map(row).join('')}</table></div>
 <p aria-live="polite">${msg}</p>
-<div class="table"><table><tr><th>All functions A × B → A′ × B′</th><th>Left triangle holds</th><th>Right triangle holds</th><th>Both hold</th></tr><tr><td>${n.all}</td><td>${n.left}</td><td>${n.right}</td><td><b>${n.both}</b></td></tr></table></div>
+<div class="table"><table><tr><th>All functions A × B → A′ × B′</th><th>Left square commutes</th><th>Right square commutes</th><th>Both commute</th></tr><tr><td>${n.all}</td><td>${n.left}</td><td>${n.right}</td><td><b>${n.both}</b></td></tr></table></div>
 <div class="bar">${button('Clear m', null, 'data-act="clear"')}</div>`;
     }, d => {
       const [k, i, j] = d.act.split(':');

@@ -123,16 +123,18 @@ def pairMonad : JoinMonad (fun A => A × A) where
 
 /-! ### A functor without a lawful monad -/
 
--- #region const_bool
-theorem const_bool_no_monad : ¬ ∃ M : MonadOn Type, M.T = constF Bool := by
-  intro ⟨⟨T, η, μ, left, _, _⟩, h⟩
-  subst h
-  -- `η` at `A` is a function `A → Bool`. At `Bool` itself it is `e`, and `m` undoes it.
-  let e : Bool → Bool := η.app Bool
-  let m : Bool → Bool := μ.app Unit
-  have undo : ∀ b, m (e b) = b := fun b => congrFun (left Unit) b
-  -- naturality of `η` for the function that sends everything to `true`
-  have same : ∀ b, e b = e true := fun b => congrFun (η.naturality (fun _ : Bool => true)) b
+-- #region const
+/-- If a constant functor is a monad, any two elements of its value are equal. -/
+theorem const_no_monad {R : Type} (M : MonadOn (constF R)) (x y : R) : x = y := by
+  -- `η` at the type `R` is a function `e : R → R`, and `m` undoes it
+  let e : R → R := M.η.app R
+  let m : R → R := M.μ.app Unit
+  have undo : ∀ r, m (e r) = r := fun r => congrFun (M.left_unit Unit) r
+  -- naturality of `η` for the function that sends everything to `y`
+  have same : e x = e y := congrFun (M.η.naturality (fun _ : R => y)) x
+  sorry
+
+theorem const_bool_no_monad (M : MonadOn (constF Bool)) : False := by
   sorry
 -- #endregion
 
@@ -163,11 +165,11 @@ theorem roundUp_twice (n : Nat) : roundUp (roundUp n) ≤ roundUp n := by
 /-! ### The Kleisli category of any monad on any category -/
 
 -- #region kleisli
-instance kleisliCategory {C : Type u} [Category.{u, v} C] (M : MonadOn C) :
+instance kleisliCategory {C : Type u} [Category.{u, v} C] {T : Functor C C} (M : MonadOn T) :
     Category.{u, v} (Kl M) where
-  Hom A B := A.of ⟶ M.T.obj B.of
+  Hom A B := A.of ⟶ T.obj B.of
   id A := M.ret A.of
-  comp {_ _ X} g f := M.join X.of ⊚ (M.T.map g ⊚ f)
+  comp {_ _ X} g f := M.join X.of ⊚ (T.map g ⊚ f)
   id_comp {_ B} f := by     -- join ⊚ (map ret ⊚ f) = f
     sorry
   comp_id {A B} f := by     -- join ⊚ (map f ⊚ ret) = f

@@ -44,11 +44,3 @@ test('journeys: equally many on both sides, matching the matrix products, but no
   }
   assert.equal(L.count({ R: [1, 1], S: [[2, 0], [1, 1]], T: [1, 1] }).left, 4);
 });
-
-test('the pentagon has a route of two steps and one of three', () => {
-  const routes = [];
-  const go = (n, seen) => { if (n === 2) return routes.push(seen.length); for (const m of L.near(n)) if (!seen.includes(m) && m !== 0) go(m, [...seen, m]); };
-  go(0, []);
-  assert.deepEqual(routes.sort(), [2, 3]);
-  assert.notEqual(L.coin(2), L.coin(3));
-});

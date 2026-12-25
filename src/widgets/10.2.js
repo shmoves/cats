@@ -36,28 +36,7 @@ window.CatsLogic10_2 = (() => {
   const tensor = (t, g, f) => nameOf(TENSORS[t].of(FUNCTORS[g], FUNCTORS[f]));
   const monoidAt = (t, T) => ({ TT: tensor(t, T, T), mu: leq(FUNCTORS[tensor(t, T, T)], FUNCTORS[T]), eta: leq(FUNCTORS[TENSORS[t].unit], FUNCTORS[T]) });
 
-  /* ---------- Candidates for μ on lists ---------- */
-  const flat = xss => xss.reduce((a, b) => [...a, ...b], []);
-  const MUS = [
-    { key: 'flat', name: 'flatten', code: 'join all inner lists', mu: flat },
-    { key: 'first', name: 'keep the first', code: 'return the first inner list, or [] if there is none', mu: xss => xss[0] ?? [] },
-    { key: 'back', name: 'flatten from the back', code: 'join the inner lists, last one first', mu: xss => flat([...xss].reverse()) },
-    { key: 'strict', name: 'all or nothing', code: 'join all inner lists, but return [] if one of them is empty', mu: xss => (xss.some(xs => !xs.length) ? [] : flat(xss)) },
-  ];
-  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-  const paths = (mu, xsss) => { const outer = mu(xsss), inner = xsss.map(mu); return { outer, inner, viaOuter: mu(outer), viaInner: mu(inner) }; };
-  const units = (mu, xs) => { const out = [xs], inn = xs.map(x => [x]); return { out, inn, left: mu(out), right: mu(inn) }; };
-  const listsOver = (items, n) => { let layer = [[]], all = [[]]; for (let i = 0; i < n; i++) { layer = layer.flatMap(xs => items.map(x => [...xs, x])); all = all.concat(layer); } return all; };
-  const size = v => (Array.isArray(v) ? 1 + v.reduce((s, x) => s + size(x), 0) : 1);
-  let cache = null;
-  const small = () => cache ??= (() => { const one = listsOver([1, 2], 2), two = listsOver(one, 2), three = listsOver(two, 2); return [one, three.sort((a, b) => size(a) - size(b))]; })();
-  // The smallest counterexample to each law among small nested lists, or null.
-  const search = mu => {
-    const [one, three] = small();
-    return { assoc: three.find(v => { const p = paths(mu, v); return !same(p.viaOuter, p.viaInner); }) ?? null,
-      left: one.find(xs => !same(units(mu, xs).left, xs)) ?? null, right: one.find(xs => !same(units(mu, xs).right, xs)) ?? null };
-  };
-  return { OPS, run, end, holdsAt, lawHolds, FUNCTORS, TENSORS, leq, tensor, monoidAt, MUS, paths, units, same, search };
+  return { OPS, run, end, holdsAt, lawHolds, FUNCTORS, TENSORS, leq, tensor, monoidAt };
 })();
 
 (() => {
@@ -142,44 +121,4 @@ ${k > 3 ? `<p>The values are now only a <em>test</em> of the law in one category
     }, d => { if (d.act?.startsWith('t:')) t = d.act.slice(2); else if (d.act?.startsWith('T:')) T = d.act.slice(2); else return false; });
   });
 
-  // Brackets are coloured by the layer they came from: 0 outer, 1 middle, 2 inner.
-  const COLOUR = ['var(--set)', 'var(--cat)', 'var(--good)'];
-  const paint = (v, layers) => (Array.isArray(v) ? `<b style="color:${COLOUR[layers[0]]}">[</b>${v.map(x => paint(x, layers.slice(1))).join(', ')}<b style="color:${COLOUR[layers[0]]}">]</b>` : v);
-  const code = (v, layers) => `<code style="white-space:nowrap">${paint(v, layers)}</code>`;
-  const START = [[[[1, 2], [3]], [[4]]], [[[1], []], [[2, 3]]], [[], [[1]]], [[[1], [2]], [[3], [4]]]];
-  const FOUND = {}, found = k => (FOUND[k] ??= L.search(L.MUS[k].mu)); // searched when first shown
-
-  register('x10_2-list', root => {
-    let k = 0, law = 'assoc', i = 0, extra = null;
-    mount(root, () => {
-      const { mu, name, code: says } = L.MUS[k], f = found(k);
-      const inputs = START, v = extra ?? (law === 'assoc' ? inputs[i] : [1, 2, 3]);
-      const NAMES = { assoc: 'Associativity', left: 'Unit outside (left)', right: 'Unit inside (right)' };
-      let body, good;
-      const line = (label, x, arrow, layers) => `<li><b>${label}</b> ${code(x, layers)}${arrow ? ` <span style="color:var(--soft)">${arrow}</span>` : ''}</li>`;
-      if (law === 'assoc') {
-        const p = L.paths(mu, v); good = L.same(p.viaOuter, p.viaInner);
-        body = `<p>Start in T(T(T ℕ)): ${code(v, [0, 1, 2])}</p><div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(13rem,1fr))">
-<ul class="checks">${line('μ on the two outer layers', p.outer, '', [0, 2])}${line('then μ', p.viaOuter, '', [0])}</ul>
-<ul class="checks">${line('μ inside each part, T μ', p.inner, '', [0, 1])}${line('then μ', p.viaInner, '', [0])}</ul></div>`;
-      } else {
-        const u = L.units(mu, v), left = law === 'left'; good = L.same(left ? u.left : u.right, v);
-        body = `<p>Start in T ℕ: ${code(v, [0])}</p><ul class="checks">${line(left ? 'η around the whole list' : 'η around each entry, T η', left ? u.out : u.inn, '', [0, 1])}${line('then μ', left ? u.left : u.right, good ? 'the list we started with' : 'not the list we started with', [0])}</ul>`;
-      }
-      const verdictFor = key => `<li>${verdict(!f[key], `${NAMES[key]}: ${f[key] ? 'fails.' : 'no failure in any small list.'}`)} ${f[key] ? button('Show me', null, `data-act="see:${key}"`) : ''}</li>`;
-      const sum = !f.assoc && !f.left && !f.right ? (k ? '<b>All three laws hold.</b> So this is another monad on the same functor List, with the same η (an exercise proves it). The functor alone does not determine the monad.' : '<b>All three laws hold.</b> This is the list monad. The theorems above prove the laws for lists of every size.')
-        : '<b>So this μ does not make List a monoid,</b> although all types are right.';
-      return `<h4>Is this μ a multiplication?</h4>
-<p>T = List and η x = [x]. Choose a candidate for μ, which must turn a list of lists into a list. Brackets keep the colour of their layer: <b style="color:var(--set)">outer</b>, <b style="color:var(--cat)">middle</b>, <b style="color:var(--good)">inner</b>.</p>
-<div class="bar" role="group" aria-label="Candidate for μ">${L.MUS.map((m, j) => button(m.name, j === k, `data-act="mu:${j}"`)).join('')}</div>
-<p><b>${name}:</b> ${says}.</p>
-<div class="bar" role="group" aria-label="Law">${Object.entries(NAMES).map(([key, n]) => button(n, key === law, `data-act="law:${key}"`)).join('')}${law === 'assoc' ? button('Another list', null, 'data-act="more"') : ''}</div>
-<div aria-live="polite" style="overflow-x:auto">${body}<p>${verdict(good, good ? (law === 'assoc' ? 'Both ways give the same list.' : 'Adding a layer and removing it again changed nothing.') : law === 'assoc' ? 'The two ways give different lists.' : 'Adding a layer and removing it again changed the list.')}</p></div>
-<ul class="checks">${['assoc', 'left', 'right'].map(verdictFor).join('')}<li>${sum}</li></ul>`;
-    }, d => {
-      const [a, b] = (d.act ?? '').split(':');
-      if (a === 'mu') { k = +b; extra = null; } else if (a === 'law') { law = b; extra = null; } else if (a === 'more') { i = extra ? 0 : (i + 1) % START.length; extra = null; }
-      else if (a === 'see') { law = b; extra = found(k)[b]; } else return false;
-    });
-  });
 })();

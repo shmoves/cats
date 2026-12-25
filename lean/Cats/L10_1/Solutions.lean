@@ -209,19 +209,21 @@ theorem strict_map {A B : Type} (f : A → B) (xss : List (List A)) :
 
 /-! ### A functor without a lawful monad -/
 
--- #region const_bool
-theorem const_bool_no_monad : ¬ ∃ M : MonadOn Type, M.T = constF Bool := by
-  intro ⟨⟨T, η, μ, left, _, _⟩, h⟩
-  subst h
-  -- `η` at `A` is a function `A → Bool`. At `Bool` itself it is `e`, and `m` undoes it.
-  let e : Bool → Bool := η.app Bool
-  let m : Bool → Bool := μ.app Unit
-  have undo : ∀ b, m (e b) = b := fun b => congrFun (left Unit) b
-  -- naturality of `η` for the function that sends everything to `true`
-  have same : ∀ b, e b = e true := fun b => congrFun (η.naturality (fun _ : Bool => true)) b
-  have h₁ := undo false
-  have h₂ := undo true
-  rw [same false, h₂] at h₁
+-- #region const
+/-- If a constant functor is a monad, any two elements of its value are equal. -/
+theorem const_no_monad {R : Type} (M : MonadOn (constF R)) (x y : R) : x = y := by
+  -- `η` at the type `R` is a function `e : R → R`, and `m` undoes it
+  let e : R → R := M.η.app R
+  let m : R → R := M.μ.app Unit
+  have undo : ∀ r, m (e r) = r := fun r => congrFun (M.left_unit Unit) r
+  -- naturality of `η` for the function that sends everything to `y`
+  have same : e x = e y := congrFun (M.η.naturality (fun _ : R => y)) x
+  calc x = m (e x) := (undo x).symm
+    _ = m (e y)    := by rw [same]
+    _ = y          := undo y
+
+theorem const_bool_no_monad (M : MonadOn (constF Bool)) : False := by
+  have h := const_no_monad M true false
   contradiction
 -- #endregion
 
@@ -248,12 +250,14 @@ theorem le_roundUp (n : Nat) : n ≤ roundUp n := by
 theorem roundUp_twice (n : Nat) : roundUp (roundUp n) ≤ roundUp n := by
   unfold roundUp; omega
 
+def roundUpF : Functor Up Up where
+  obj n := ⟨roundUp n.val⟩
+  map f := ⟨roundUp_mono f.down⟩
+  map_id _ := rfl
+  map_comp _ _ := rfl
+
 /-- The laws are `rfl`: in an order, two arrows with the same ends are equal. -/
-def roundUpMonad : MonadOn Up where
-  T := { obj n := ⟨roundUp n.val⟩
-         map f := ⟨roundUp_mono f.down⟩
-         map_id _ := rfl
-         map_comp _ _ := rfl }
+def roundUpMonad : MonadOn roundUpF where
   η := { app n := ⟨le_roundUp n.val⟩, naturality _ := rfl }
   μ := { app n := ⟨roundUp_twice n.val⟩, naturality _ := rfl }
   left_unit _ := rfl
@@ -264,34 +268,34 @@ def roundUpMonad : MonadOn Up where
 /-! ### The Kleisli category of any monad on any category -/
 
 -- #region kleisli
-instance kleisliCategory {C : Type u} [Category.{u, v} C] (M : MonadOn C) :
+instance kleisliCategory {C : Type u} [Category.{u, v} C] {T : Functor C C} (M : MonadOn T) :
     Category.{u, v} (Kl M) where
-  Hom A B := A.of ⟶ M.T.obj B.of
+  Hom A B := A.of ⟶ T.obj B.of
   id A := M.ret A.of
-  comp {_ _ X} g f := M.join X.of ⊚ (M.T.map g ⊚ f)
+  comp {_ _ X} g f := M.join X.of ⊚ (T.map g ⊚ f)
   id_comp {_ B} f := by
-    calc M.join B.of ⊚ (M.T.map (M.ret B.of) ⊚ f)
-      _ = (M.join B.of ⊚ M.T.map (M.ret B.of)) ⊚ f := by rw [Category.assoc]
-      _ = 𝟙 (M.T.obj B.of) ⊚ f                     := by rw [M.join_map_ret]
+    calc M.join B.of ⊚ (T.map (M.ret B.of) ⊚ f)
+      _ = (M.join B.of ⊚ T.map (M.ret B.of)) ⊚ f := by rw [Category.assoc]
+      _ = 𝟙 (T.obj B.of) ⊚ f                     := by rw [M.join_map_ret]
       _ = f                                        := by rw [Category.id_comp]
   comp_id {A B} f := by
-    calc M.join B.of ⊚ (M.T.map f ⊚ M.ret A.of)
-      _ = M.join B.of ⊚ (M.ret (M.T.obj B.of) ⊚ f) := by rw [M.ret_nat]
-      _ = (M.join B.of ⊚ M.ret (M.T.obj B.of)) ⊚ f := by rw [Category.assoc]
-      _ = 𝟙 (M.T.obj B.of) ⊚ f                     := by rw [M.join_ret]
+    calc M.join B.of ⊚ (T.map f ⊚ M.ret A.of)
+      _ = M.join B.of ⊚ (M.ret (T.obj B.of) ⊚ f) := by rw [M.ret_nat]
+      _ = (M.join B.of ⊚ M.ret (T.obj B.of)) ⊚ f := by rw [Category.assoc]
+      _ = 𝟙 (T.obj B.of) ⊚ f                     := by rw [M.join_ret]
       _ = f                                        := by rw [Category.id_comp]
   assoc {_ _ X D} h g f := by
-    calc M.join D.of ⊚ (M.T.map (M.join D.of ⊚ (M.T.map h ⊚ g)) ⊚ f)
+    calc M.join D.of ⊚ (T.map (M.join D.of ⊚ (T.map h ⊚ g)) ⊚ f)
       -- T preserves composition
-      _ = (M.join D.of ⊚ M.T.map (M.join D.of)) ⊚ (M.T.map (M.T.map h) ⊚ (M.T.map g ⊚ f)) := by
+      _ = (M.join D.of ⊚ T.map (M.join D.of)) ⊚ (T.map (T.map h) ⊚ (T.map g ⊚ f)) := by
           simp only [Functor.map_comp, Category.assoc]
       -- the square law
-      _ = (M.join D.of ⊚ M.join (M.T.obj D.of)) ⊚ (M.T.map (M.T.map h) ⊚ (M.T.map g ⊚ f)) := by
+      _ = (M.join D.of ⊚ M.join (T.obj D.of)) ⊚ (T.map (T.map h) ⊚ (T.map g ⊚ f)) := by
           rw [M.join_join]
       -- naturality of μ
-      _ = M.join D.of ⊚ ((M.T.map h ⊚ M.join X.of) ⊚ (M.T.map g ⊚ f)) := by
+      _ = M.join D.of ⊚ ((T.map h ⊚ M.join X.of) ⊚ (T.map g ⊚ f)) := by
           rw [M.join_nat]; simp only [Category.assoc]
-      _ = M.join D.of ⊚ (M.T.map h ⊚ (M.join X.of ⊚ (M.T.map g ⊚ f))) := by
+      _ = M.join D.of ⊚ (T.map h ⊚ (M.join X.of ⊚ (T.map g ⊚ f))) := by
           simp only [Category.assoc]
 -- #endregion
 

@@ -31,13 +31,6 @@ theorem toList_first (A : Type) (x : A) (xs : List A) :
   sorry
 -- #endregion
 
--- #region nat_iso
-/-- `IsIso (Obj := …) α` is the definition of Lecture 2.1, used in the functor category. -/
-theorem isIso_iff_components {F G : Functor C D} (α : NatTrans F G) :
-    IsIso (Obj := Functor C D) α ↔ ∀ A, IsIso (α.app A) := by
-  sorry
--- #endregion
-
 /-! ### Horizontal composition -/
 
 -- #region hcomp_natural

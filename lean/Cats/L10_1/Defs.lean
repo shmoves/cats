@@ -489,9 +489,8 @@ def returnInTheMiddle (stop : Bool) : State Nat Nat := do
 /-! ## The definition in category theory -/
 
 -- #region monad-on
-/-- A monad on a category `C`: a functor from `C` to itself, two natural transformations, three laws. -/
-structure MonadOn (C : Type u) [Category.{u, v} C] where
-  T : Functor C C
+/-- A monad whose functor is `T`: a unit `η`, a multiplication `μ`, and three laws. -/
+structure MonadOn {C : Type u} [Category.{u, v} C] (T : Functor C C) where
   η : NatTrans (Functor.id C) T
   μ : NatTrans (T.comp T) T
   left_unit  : ∀ A, μ.app A ⊚ η.app (T.obj A) = 𝟙 (T.obj A)
@@ -517,26 +516,29 @@ def outside {C : Type u} [Category.{u, v} C] {F G : Functor C C}
 
 -- #region monad-diagrams
 /-- The laws once more, now as equations between natural transformations. No object is mentioned. -/
-theorem MonadOn.square {C : Type u} [Category.{u, v} C] (M : MonadOn C) :
-    M.μ.vcomp (outside M.μ M.T) = M.μ.vcomp (inside M.T M.μ) :=
+theorem MonadOn.square {C : Type u} [Category.{u, v} C] {T : Functor C C} (M : MonadOn T) :
+    M.μ.vcomp (outside M.μ T) = M.μ.vcomp (inside T M.μ) :=
   NatTrans.ext M.assoc
 
-theorem MonadOn.left_triangle {C : Type u} [Category.{u, v} C] (M : MonadOn C) :
-    M.μ.vcomp (outside M.η M.T) = NatTrans.id M.T :=
+theorem MonadOn.left_triangle {C : Type u} [Category.{u, v} C] {T : Functor C C} (M : MonadOn T) :
+    M.μ.vcomp (outside M.η T) = NatTrans.id T :=
   NatTrans.ext M.left_unit
 
-theorem MonadOn.right_triangle {C : Type u} [Category.{u, v} C] (M : MonadOn C) :
-    M.μ.vcomp (inside M.T M.η) = NatTrans.id M.T :=
+theorem MonadOn.right_triangle {C : Type u} [Category.{u, v} C] {T : Functor C C} (M : MonadOn T) :
+    M.μ.vcomp (inside T M.η) = NatTrans.id T :=
   NatTrans.ext M.right_unit
 -- #endregion
 
 -- #region to-monad-on
-/-- Every monad from the programming part is a monad on the category of types. -/
-def JoinMonad.toMonadOn {M : Type → Type} (J : JoinMonad M) : MonadOn Type where
-  T := { obj := M
-         map := fun f => J.map f
-         map_id := fun _ => funext J.map_id
-         map_comp := fun g f => funext (J.map_comp g f) }
+/-- `M` and `map` form a functor from types to types … -/
+def JoinMonad.functor {M : Type → Type} (J : JoinMonad M) : Functor Type Type where
+  obj := M
+  map f := J.map f
+  map_id _ := funext J.map_id
+  map_comp g f := funext (J.map_comp g f)
+
+/-- … and `ret` and `join` make it a monad. -/
+def JoinMonad.toMonadOn {M : Type → Type} (J : JoinMonad M) : MonadOn J.functor where
   η := { app := fun _ => J.ret, naturality := fun f => funext (J.map_ret f) }
   μ := { app := fun _ => J.join, naturality := fun f => funext (J.map_join f) }
   left_unit  _ := funext J.join_ret
@@ -554,11 +556,9 @@ def constF (R : Type) : Functor Type Type where
   map_id _ := rfl
   map_comp _ _ := rfl
 
-/-- There is no `η` for the constant functor at the empty type. -/
-theorem no_unit : ¬ ∃ M : MonadOn Type, M.T = constF Empty := by
-  intro ⟨M, h⟩
-  have e : Unit → (constF Empty).obj Unit := h ▸ M.η.app Unit
-  exact (e ()).elim
+/-- No monad has the constant functor at the empty type as its functor: there is no `η`. -/
+theorem no_unit (M : MonadOn (constF Empty)) : False :=
+  (M.η.app Unit ()).elim
 -- #endregion
 
 -- #region two-monads
@@ -632,30 +632,30 @@ def roundUp (n : Nat) : Nat := n + n % 2
 
 -- #region components
 /-- The components of `η` and `μ`, with their types written out: `(Id) A` as `A`, `(T ∘ T) A` as `T (T A)`. -/
-def MonadOn.ret {C : Type u} [Category.{u, v} C] (M : MonadOn C) (A : C) :
-    A ⟶ M.T.obj A := M.η.app A
-def MonadOn.join {C : Type u} [Category.{u, v} C] (M : MonadOn C) (A : C) :
-    M.T.obj (M.T.obj A) ⟶ M.T.obj A := M.μ.app A
+def MonadOn.ret {C : Type u} [Category.{u, v} C] {T : Functor C C} (M : MonadOn T) (A : C) :
+    A ⟶ T.obj A := M.η.app A
+def MonadOn.join {C : Type u} [Category.{u, v} C] {T : Functor C C} (M : MonadOn T) (A : C) :
+    T.obj (T.obj A) ⟶ T.obj A := M.μ.app A
 
 section
-variable {C : Type u} [Category.{u, v} C] (M : MonadOn C)
+variable {C : Type u} [Category.{u, v} C] {T : Functor C C} (M : MonadOn T)
 
 theorem MonadOn.ret_nat {A B : C} (f : A ⟶ B) :
-    M.T.map f ⊚ M.ret A = M.ret B ⊚ f := M.η.naturality f
+    T.map f ⊚ M.ret A = M.ret B ⊚ f := M.η.naturality f
 theorem MonadOn.join_nat {A B : C} (f : A ⟶ B) :
-    M.T.map f ⊚ M.join A = M.join B ⊚ M.T.map (M.T.map f) := M.μ.naturality f
+    T.map f ⊚ M.join A = M.join B ⊚ T.map (T.map f) := M.μ.naturality f
 theorem MonadOn.join_ret (A : C) :
-    M.join A ⊚ M.ret (M.T.obj A) = 𝟙 (M.T.obj A) := M.left_unit A
+    M.join A ⊚ M.ret (T.obj A) = 𝟙 (T.obj A) := M.left_unit A
 theorem MonadOn.join_map_ret (A : C) :
-    M.join A ⊚ M.T.map (M.ret A) = 𝟙 (M.T.obj A) := M.right_unit A
+    M.join A ⊚ T.map (M.ret A) = 𝟙 (T.obj A) := M.right_unit A
 theorem MonadOn.join_join (A : C) :
-    M.join A ⊚ M.join (M.T.obj A) = M.join A ⊚ M.T.map (M.join A) := M.assoc A
+    M.join A ⊚ M.join (T.obj A) = M.join A ⊚ T.map (M.join A) := M.assoc A
 end
 -- #endregion
 
 -- #region kleisli
 /-- The objects of the Kleisli category of `M`: those of `C`, under a new name. -/
-structure Kl {C : Type u} [Category.{u, v} C] (_M : MonadOn C) where
+structure Kl {C : Type u} [Category.{u, v} C] {T : Functor C C} (_M : MonadOn T) where
   of : C
 -- #endregion
 

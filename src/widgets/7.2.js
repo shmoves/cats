@@ -200,7 +200,7 @@ ${d ? `<div class="table"><pre tabindex="0"><code>${esc(`def ${d.name} (f : ${d.
   register('x7_2-tests', root => {
     const A = ['cat', 'dog', 'lion'], B = ['3', '4', '5'];
     const presets = { 'length': [0, 0, 1], 'no collisions': [0, 1, 2], 'all to 3': [0, 0, 0] };
-    let which = 'length', f = [...presets.length], p = [true, false, true], q = [true, true, false], push = true, sel = null;
+    let which = 'length', f = [...presets.length], p = [true, false, false], q = [false, true, true], push = true, sel = null;
     const yn = b => (b ? 'yes' : 'no');
     mount(root, () => {
       const r = L.pushTest(f, 3, p), back = L.pullTest(f, q);
@@ -217,7 +217,7 @@ ${d ? `<div class="table"><pre tabindex="0"><code>${esc(`def ${d.name} (f : ${d.
         : r.free ? `${r.count} tests on B agree with the test on A. At ${B.filter((_, b) => !r.need[b].length).join(' and ')} the answer is a free guess, because f sends no word there.${new Set(f).size < 3 && r.free ? ' And it works only by luck: change one answer on A, and the words that share a number may disagree.' : ''}`
         : 'There is exactly one, because this f happens to be an isomorphism. The answers travel along the inverse of f, which most functions do not have.';
       return `<h4>Can a test travel along f?</h4>
-<p>f goes from the words A to the numbers B. A <em>test</em> gives yes or no for each element. To change f, click a word and then its new target.</p>
+<p>f goes from the words A to the numbers B. A <em>test</em> gives yes or no for each element. At the start, the test on A is “begins with c” and the one on B is “more than 3”. To change f, click a word and then its new target.</p>
 <div class="bar">${Object.keys(presets).map(n => button(n, n === which, `data-act="load:${n}"`)).join('')}</div>
 <div class="bar">${button('Given a test on A, find one on B', push, 'data-act="dir:push"')}${button('Given a test on B, find one on A', !push, 'data-act="dir:pull"')}</div>
 <div class="cols"><div>${drawSets([{ name: 'A', items: A }, { name: 'B', items: B }], arrows, () => true, sel)}</div>

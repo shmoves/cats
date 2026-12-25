@@ -30,16 +30,11 @@ test('tiny endofunctors: tensors are functors, associative, with the stated unit
   assert.equal(L.tensor('comp', 'L', 'H') + L.tensor('comp', 'H', 'L'), 'LH');
 });
 
-test('candidates for μ on lists: which laws survive an exhaustive search over small lists', () => {
-  const verdicts = Object.fromEntries(L.MUS.map(m => { const f = L.search(m.mu); return [m.key, ['assoc', 'left', 'right'].map(l => (f[l] ? 'n' : 'y')).join('')]; }));
-  assert.equal(J(verdicts), J({ flat: 'yyy', first: 'yyn', back: 'nyn', strict: 'yyy' }));
-});
-
-test('values used in the text', () => {
-  const p = L.paths(L.MUS[0].mu, [[[1, 2], [3]], [[4]]]);
-  assert.equal(J(p), J({ outer: [[1, 2], [3], [4]], inner: [[1, 2, 3], [4]], viaOuter: [1, 2, 3, 4], viaInner: [1, 2, 3, 4] }));
-  const back = L.paths(L.MUS[2].mu, [[[1], [2]], [[3], [4]]]);
-  assert.equal(J([back.outer, back.inner, back.viaOuter, back.viaInner]), J([[[3], [4], [1], [2]], [[2, 1], [4, 3]], [2, 1, 4, 3], [4, 3, 2, 1]]));
+test('exercise "the same failures among numbers": the operations have the stated patterns', () => {
+  const N = [0, 1, 2, 3, 4], all = f => N.every(x => N.every(y => N.every(z => f(x, y, z))));
+  const pattern = m => [all((x, y, z) => m(m(x, y), z) === m(x, m(y, z))), all(x => m(0, x) === x), all(x => m(x, 0) === x)].map(b => (b ? 'y' : 'n')).join('');
+  assert.deepEqual([(x, y) => x + y, Math.max, (x, y) => y, (x, y) => Math.abs(x - y), (x, y) => 2 * x + y].map(m => pattern((x, y) => m(x, y))),
+    ['yyy', 'yyy', 'yyn', 'nyy', 'nyn']);
 });
 
 test('flattening four layers: six orders, five bracketings', () => {

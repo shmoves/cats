@@ -41,8 +41,8 @@ window.CatsLogic8_1 = (() => {
       note: 'Here the function object from A to B is the set of all points that are outside A or inside B.' },
     { name: 'Divisors of 12, “divides”', names: ['1', '2', '3', '4', '6', '12'], pos: [[0, 3], [-1, 2], [1, 2], [-1, 1], [1, 1], [0, 0]], covers: [[0, 1], [0, 2], [1, 3], [1, 4], [2, 4], [3, 5], [4, 5]], start: [3, 4],
       note: 'The product of two numbers is their greatest common divisor here. Every function object exists.' },
-    { name: 'The diamond', names: ['0', 'x', 'y', 'z', '1'], pos: [[0, 2], [-1, 1], [0, 1], [1, 1], [0, 0]], covers: [[0, 1], [0, 2], [0, 3], [1, 4], [2, 4], [3, 4]], start: [1, 2],
-      note: 'The diamond has a terminal object (1) and all products. It is still not cartesian closed.' },
+    { name: 'The diamond', names: ['0', 'x', 'y', 'z', '1'], pos: [[0, 2], [-1, 1], [0, 1], [1, 1], [0, 0]], covers: [[0, 1], [0, 2], [0, 3], [1, 4], [2, 4], [3, 4]], start: [1, 4],
+      note: 'The diamond has a terminal object (1) and all products. It is still not Cartesian closed.' },
   ];
   return { all, key, explanations, flaws, survey, curry, uncurry, columns, order, ORDERS };
 })();

@@ -242,7 +242,7 @@ window.CatsLogic8_2 = (() => {
       const body = missing ? `<p>There is an input (${esc(missing.at)}) that needs an answer, and the type of answers is empty. So there are no functions, on either side.</p>`
         : `<p>${cs.length ? 'These are all the choices you have. Click one to change it.' : 'There are no choices to make.'}</p><div class="bar">${cs.map((c, i) => `<span style="white-space:nowrap;background:${bg(c)};padding:.2rem .4rem;border-radius:6px">${esc(c.at)}: ${button(c.values[choice[i]], null, `data-cell="${i}" aria-label="${esc(c.at)}: ${c.values[choice[i]]}. Change"`)}</span>`).join('')}</div>`;
       const r = missing ? null : L.readings(law, s, choice);
-      const note = missing ? '' : !cs.length ? 'One function each side: the empty one, or a pair of empty ones.'
+      const note = missing ? '' : !cs.length ? (law === 'curry' && s.C ? 'There are no pairs, so the right side is the empty function. The left side still has inputs: it sends every c to the empty function. One function on each side.' : 'One function on each side: the empty one, or a pair of empty ones.')
         : { case: 'Left: one function that looks at the tag. Right: two functions, one for each tag. The colours show which half of the choices belongs to which function.',
           curry: 'Left: each c gives a whole function. Right: each pair gives one answer. The same answers, cut into rows or not.',
           pair: 'Left: each input gives a pair. Right: the first parts and the second parts are collected separately.' }[law];

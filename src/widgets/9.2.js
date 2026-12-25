@@ -63,18 +63,7 @@ window.CatsLogic9_2 = (() => {
     right: [0, 1].reduce((n, c) => n + [0, 1].reduce((m, b) => m + t.R[b] * t.S[b][c], 0) * t.T[c], 0),
   });
 
-  /* ----- The pentagon ----- */
-  const NODES = [
-    { x: 200, y: 34, text: '((k h) g) f', tuple: '(((1, 2), 3), 4)' },
-    { x: 330, y: 125, text: '(k h) (g f)', tuple: '((1, 2), (3, 4))' },
-    { x: 275, y: 250, text: 'k (h (g f))', tuple: '(1, (2, (3, 4)))' },
-    { x: 70, y: 125, text: '(k (h g)) f', tuple: '((1, (2, 3)), 4)' },
-    { x: 125, y: 250, text: 'k ((h g) f)', tuple: '(1, ((2, 3), 4))' },
-  ];
-  const EDGES = [[0, 1], [1, 2], [0, 3], [3, 4], [4, 2]];
-  const near = n => EDGES.flatMap(([a, b]) => (a === n ? [b] : b === n ? [a] : []));
-  const coin = steps => (steps % 2 ? 'tails' : 'heads');
-  return { NT, map, show, size, square, INPUTS, CHAINS, PATHS, walk, kinds, side, B, C, journeys, showLeft, showRight, count, NODES, EDGES, near, coin };
+  return { NT, map, show, size, square, INPUTS, CHAINS, PATHS, walk, kinds, side, B, C, journeys, showLeft, showRight, count };
 })();
 
 (() => {
@@ -174,42 +163,6 @@ ${n > LIMIT ? `<p>And ${n - LIMIT} more.</p>` : ''}
       if (a === 'honest') shift = false; else if (a === 'shift') shift = true;
       else if (a[0] === 'S') t.S[+a[1]][+a[2]] = (t.S[+a[1]][+a[2]] + 1) % 3;
       else t[a[0]][+a[1]] = (t[a[0]][+a[1]] + 1) % 3;
-    });
-  });
-
-  register('x9_2-pentagon', root => {
-    let trail = [0], flips = false, seen = {};
-    mount(root, () => {
-      const at = trail.at(-1), steps = trail.length - 1, next = L.near(at), end = at === 2;
-      if (end) seen[L.coin(steps)] ??= steps;
-      const used = new Set(trail.slice(1).map((n, i) => [trail[i], n].sort().join()));
-      let s = '';
-      for (const [a, b] of L.EDGES) {
-        const p = L.NODES[a], q = L.NODES[b], l = Math.hypot(q.x - p.x, q.y - p.y);
-        const cut = d => { const u = (q.x - p.x) / l, w = (q.y - p.y) / l, r = Math.min(Math.abs(u) > .01 ? 56 / Math.abs(u) : 99, Math.abs(w) > .01 ? 20 / Math.abs(w) : 99); return [u * r * d, w * r * d]; };
-        const [dx, dy] = cut(1);
-        s += `<g class="map${used.has([a, b].sort().join()) ? ' hot' : ''}"><path d="M${(p.x + dx).toFixed(1)},${(p.y + dy).toFixed(1)} L${(q.x - dx).toFixed(1)},${(q.y - dy).toFixed(1)}" marker-end="url(#mh)"/></g>`;
-      }
-      L.NODES.forEach((n, i) => {
-        const here = i === at, can = next.includes(i);
-        s += `<g${can ? ` role="button" tabindex="0" aria-label="Go to ${n.text}" style="cursor:pointer"` : ''} data-dot="${i}"><rect x="${n.x - 52}" y="${n.y - 17}" width="104" height="34" rx="8" style="fill:var(${here ? '--ink' : '--panel'});stroke:var(${can ? '--cat' : '--line'});stroke-width:${can ? 2 : 1.2}"/><text x="${n.x}" y="${n.y + 5}" text-anchor="middle" style="font:italic 16px var(--serif);fill:var(${here ? '--bg' : '--ink'})">${n.text}</text></g>`;
-      });
-      const both = seen.heads !== undefined && seen.tails !== undefined;
-      return `<h4>Walk round the pentagon</h4>
-<p>One composite of four 1-cells, bracketed in five ways. Press a neighbour (blue border) to move one pair of brackets. The arrows show the direction of the associator; you may also walk against them, which uses its inverse.</p>
-<div class="bar">${button('Associator that only moves brackets', !flips, 'data-act="plain"')}${button('Associator that also turns a coin', flips, 'data-act="coin"')}${button('Back to the top', null, 'data-act="again"')}</div>
-<svg viewBox="0 0 400 285" style="max-width:30rem;margin:auto" role="group" aria-label="Five bracketings, joined by five associator steps"><defs><marker id="mh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L9,5 L1,9" fill="none" stroke="context-stroke" stroke-width="1.5"/></marker></defs>${s}</svg>
-<div aria-live="polite"><p>You are at <b>${L.NODES[at].text}</b> after ${steps} ${steps === 1 ? 'step' : 'steps'}. With the numbers 1, 2, 3, 4 as data, the value is ${code(L.NODES[at].tuple)}${flips ? ` and the coin shows <b>${L.coin(steps)}</b>` : ''}.</p>
-<ul class="checks"><li>${!flips
-        ? verdict(true, 'The value depends only on where you stand, not on how you came. So all routes agree, and the pentagon law holds.')
-        : both ? verdict(false, `At k (h (g f)) you have seen heads (after ${seen.heads} steps) and tails (after ${seen.tails} steps). Two routes, two results: the pentagon law fails.`)
-          : end ? `You arrived with ${L.coin(steps)}. Go back to the top and come the other way.` : 'Every step turns the coin, in either direction. Walk to k (h (g f)) by the short route and by the long one, and compare.'}</li></ul></div>`;
-    }, d => {
-      if (d.act === 'plain') { flips = false; trail = [0]; seen = {}; }
-      else if (d.act === 'coin') { flips = true; trail = [0]; seen = {}; }
-      else if (d.act === 'again') trail = [0];
-      else if (d.dot !== undefined && L.near(trail.at(-1)).includes(+d.dot)) trail.push(+d.dot);
-      else return false;
     });
   });
 })();

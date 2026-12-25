@@ -290,14 +290,4 @@ instance {A : Type u} : Category.{u, 0} (Points A) where
   assoc _ _ _ := rfl
 -- #endregion
 
-/-! ### A family of functions that is not natural -/
-
--- #region spoiler
-/-- Ad hoc on purpose: it looks at the type. If `X` has at most two values, the content is thrown
-away. For every other type nothing happens. (`Classical` lets us decide by cases without an algorithm.) -/
-noncomputable def spoiler (X : Type) : Option X → Option X :=
-  open Classical in
-  if ∃ a b : X, ∀ x, x = a ∨ x = b then fun _ => none else fun m => m
--- #endregion
-
 end Cats.L9_2
