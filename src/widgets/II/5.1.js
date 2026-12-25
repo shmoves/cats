@@ -81,6 +81,8 @@ window.CatsLogic5_1 = (() => {
     const reset = () => { phi = Object.fromEntries(L.slots(cat(), dir, a, b).map(s => [s.h, s.options[0]])); count = false; };
     const load = k => { n = k; [a, b] = cat().start; reset(); };
     load(0);
+    // Start with the edge kept and its two ends exchanged, as in the text.
+    phi = { ...phi, s: 't', t: 's' };
     mount(root, () => {
       const c = cat(), F = o => (dir === 'in' ? `C(–, ${o})` : `C(${o}, –)`), S = (o, x) => (dir === 'in' ? `C(${x}, ${o})` : `C(${o}, ${x})`), slots = L.slots(c, dir, a, b);
       const none = slots.some(s => !s.options.length), arrows = L.candidates(c, dir, a, b), way = dir === 'in' ? `${a} → ${b}` : `${b} → ${a}`;
@@ -100,7 +102,7 @@ window.CatsLogic5_1 = (() => {
           out = `<li>${verdict(false, `<b>Not natural.</b> Take ${show(q.h)} and compose it with ${show(q.k)}. First compose, then φ: ${comp(q.h, q.k)} = ${show(q.moved)}, which φ sends to ${show(q.first)}. First φ, then compose: φ gives ${show(q.image)}, and ${comp(q.image, q.k)} = ${show(q.last)}.${bad.length > 1 ? ` (${bad.length} such checks fail.)` : ''}`)}</li>
 <li>So this family is not in the functor category, and no arrow ${way} stands behind it. <b>Repair it</b> keeps what φ does to ${show(id)} and lets the lemma fill in the rest.</li>${bij ? '<li>Every component is one-to-one and onto. That is not enough.</li>' : ''}`;
         } else out = `<li>${verdict(true, `<b>Natural.</b> φ sends ${show(id)} to ${show(f)}. So φ must be “compose with ${show(f)}”, and it is: ${slots.map(s => `${eq(s.h)} = ${show(phi[s.h])}`).join(', ')}.`)}</li>
-<li>The arrow behind φ is ${show(f)} : ${way}. ${dir === 'in' ? 'It points the same way as φ.' : 'It points the other way than φ.'}</li>
+<li>The arrow behind φ is ${show(f)} : ${way}. ${a === b ? '' : dir === 'in' ? 'It points the same way as φ.' : 'It points the opposite way to φ.'}</li>
 <li>${bij ? verdict(true, `Every component is one-to-one and onto, so φ is a natural isomorphism${a === b ? '' : `, and ${a} ≅ ${b}`}. The arrow ${show(f)} is an isomorphism.`) : `Some component is not one-to-one or not onto, so φ is not an isomorphism, and neither is ${show(f)}.`}</li>`;
       }
       const k = count ? L.census(c, dir, a, b) : null;

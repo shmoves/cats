@@ -76,7 +76,7 @@ window.CatsLogic4_2 = (() => {
   const PROBES = {
     unit: { name: 'always •', fn: () => '•', to: 'Unit' },
     red: { name: 'is it red?', fn: c => (c === 'red' ? 'yes' : 'no'), to: 'Bool' },
-    long: { name: 'number of letters', fn: c => c.length, to: 'Nat' },
+    long: { name: 'more than 3 letters?', fn: c => (c.length > 3 ? 'yes' : 'no'), to: 'Bool' },
     id: { name: 'id', fn: c => c, to: 'the colours' },
   };
   const ask = (F, i, probe) => HIDERS[F].show(HIDERS[F].map(PROBES[probe].fn, HIDERS[F].values[i]));
@@ -157,7 +157,7 @@ ${P.objects.length > 1 ? `<div class="bar"><b>Hom-functor out of</b> ${P.objects
 <div class="table"><table><tr><th>Arrow</th><th>F does this with it</th></tr>${P.arrows.map(([f, x, y]) => `<tr><td>${f} : ${x} → ${y}</td><td>${S[x].map((v, i) => `${v} ↦ ${S[y][P.maps[f][i]]}`).join(', ') || `nothing to do, F ${x} is empty`}</td></tr>`).join('')}</table></div>`;
       if (!fam) return `${head}<p aria-live="polite">${verdict(false, `<b>No transformation, and not even a family.</b> The identity on ${a} needs a value in F ${a}, and F ${a} is empty. So C(${a}, –) has no transformation to F, although F ${P.objects.at(-1)[0]} has elements. The lemma counts correctly: 0.`)}</p>`;
       const bad = L.broken(name, a, fam), q = fam[me], fl = L.flood(name, a, q);
-      const rows = hs.map(h => `<tr><td>${nice(h.name)} ∈ C(${a}, ${h.to})</td><td>${S[h.to].map((v, i) => button(v, fam[h.name] === i, `data-act="set:${h.name}:${i}"`)).join(' ')}</td><td>${h.name === me ? 'your choice, q' : `F ${nice(h.name)} (q) = ${S[h.to][fl[h.name]]} ${fam[h.name] === fl[h.name] ? '<span class="ok">✓</span>' : '<span class="no">✗ you changed it</span>'}`}</td></tr>`).join('');
+      const rows = hs.map(h => `<tr><td>${nice(h.name)} ∈ C(${a}, ${h.to})</td><td><div class="bar" style="margin:0">${S[h.to].map((v, i) => button(v, fam[h.name] === i, `data-act="set:${h.name}:${i}"`)).join('')}</div></td><td>${h.name === me ? 'your choice, q' : `F ${nice(h.name)} (q) = ${S[h.to][fl[h.name]]} ${fam[h.name] === fl[h.name] ? '<span class="ok">✓</span>' : '<span class="no">✗ you changed it</span>'}`}</td></tr>`).join('');
       const far = P.objects.map(o => o[0]).filter(o => !hs.some(h => h.to === o));
       return `${head}
 <div class="table"><table><tr><th>Element of the hom-functor</th><th>α sends it to</th><th>What q demands</th></tr>${rows}</table></div>
@@ -183,7 +183,7 @@ ${far.length ? `<li>There is no arrow from ${a} to ${list(far)}, so the componen
       const others = Object.keys(L.PROBES).filter(p => p !== 'id'), blind = L.left(F, secret, others).length;
       const say = !asked.length ? `Nothing asked yet. The hidden value is one of ${all} (${H.note}).`
         : one ? `<b>Only one value is left: ${H.show(H.values[secret])}.</b> ${asked.includes('id') ? 'The question id shows the hidden value itself, so one question was enough. Every other answer can be computed from it.' : 'You got there without id. For this value the other questions happened to be enough.'}`
-          : `${rest.length} of ${all} values still fit all answers: ${rest.map(j => H.show(H.values[j])).join('; ')}.${asked.length === others.length && !asked.includes('id') ? ' All other questions are used up. They glue some colours together, and what is glued cannot be told apart.' : ''}`;
+          : `${rest.length} of ${all} values still fit all answers: ${rest.map(j => H.show(H.values[j])).join('; ')}.${asked.length === others.length && !asked.includes('id') ? ' All other questions are used up. They all treat green and blue alike, and what is glued cannot be told apart.' : ''}`;
       return `<h4>Question the box</h4>
 <p>A box is a polymorphic function <code>(x : Type) → (A → x) → F x</code>, where A has the values red, green and blue. You may choose x and a function k : A → x, and the box answers with an F x. Find out what is hidden.</p>
 <div class="bar"><b>F x is</b> ${Object.entries(L.HIDERS).map(([k, h]) => button(h.name, k === F, `data-act="F:${k}"`)).join('')}</div>

@@ -42,6 +42,8 @@ test('id is always enough, the other questions are not', () => {
   for (const [F, H] of Object.entries(L.HIDERS)) H.values.forEach((_, i) => assert.equal(L.left(F, i, ['id']).length, 1));
   assert.equal(L.left('list', 0, ['unit']).length, 1);
   assert.equal(L.left('list', 5, ['unit']).length, 9);
+  // green and blue look alike to every question except id
+  assert.equal(L.left('plain', 1, ['unit', 'red', 'long']).length, 2);
 });
 
 test('uniform functions (A → r) → r among all of them, for two elements', () => {
@@ -57,6 +59,5 @@ test('exercise: a map that breaks composition breaks the spread family', () => {
   // Arrows 0, 1, 2 with addition modulo 3; arrow 0 does nothing, the others swap two points.
   const F = (g, v) => (g ? 1 - v : v), al = h => F(h, 0), bad = [];
   for (const g of [0, 1, 2]) for (const h of [0, 1, 2]) if (al((g + h) % 3) !== F(g, al(h))) bad.push([g, h]);
-  assert.deepEqual(bad, [[1, 1], [1, 2], [2, 1], [2, 2]].filter(([g, h]) => al((g + h) % 3) !== F(g, al(h))));
-  assert.ok(bad.some(([g, h]) => g === 1 && h === 1));
+  assert.deepEqual(bad, [[1, 1], [2, 2]]);
 });
