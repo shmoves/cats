@@ -160,7 +160,7 @@ ${rows.map(a => `<tr><th scope="row">${who('l', a, P[a], l[a])}</th>${cols.map(b
     const pos = [[60, 45], [180, 45], [300, 45], [60, 150], [180, 150], [300, 150]];
     const start = { edges: [[0, 1], [1, 2], [3, 3]], h: [0, 0, 0, 1, 1, 2] };
     let { edges, h } = structuredClone(start), sel = null;
-    const n = x => x + 1, ed = i => 'abcdefg'[i];
+    const n = x => x + 1, ed = i => 'abcdekm'[i];
     mount(root, () => {
       const cs = L.classes(N, edges), path = L.indirect(N, edges), bad = L.clashes(edges, h), loops = edges.flatMap(([x, y], i) => (x === y ? [i] : []));
       const nameOf = c => `{${list(c.map(n))}}`, home = x => cs.findIndex(c => c.includes(x));
