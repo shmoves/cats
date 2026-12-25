@@ -6,11 +6,12 @@ A finished exercise makes the "declaration uses `sorry`" warning disappear.
 
 From `Defs.lean`:
   `F`, `U`, `freeForget : Adjunction F U`       free and forgetful, for monoids
+  `eval M : F.obj (U.obj M) ⟶ M`                multiply a list out (from Lecture II 3.2)
   `h.toFun`, `h.map_one`, `h.map_mul a b`       a homomorphism `h : M ⟶ N` and its two laws
   `toRight adj h`, `toLeft adj q`               the two directions between the hom-sets
   `up_down adj h : toLeft adj (toRight adj h) = h`,  `down_up adj q`
-  `wrap adj d`, `eval adj c`                    unit and counit, with readable types
-  `eval_nat adj h : h ⊚ eval adj c = eval adj c' ⊚ L.map (R.map h)`
+  `wrap adj d`, `unwrap adj c`                    unit and counit, with readable types
+  `unwrap_nat adj h : h ⊚ unwrap adj c = unwrap adj c' ⊚ L.map (R.map h)`
 
 Tactics that are enough for this file:
   `calc a = b := p` then `_ = c := q`   chain equations, as on paper
@@ -24,7 +25,7 @@ Tactics that are enough for this file:
 -/
 import Cats.II.L6_2.Defs
 namespace Cats.II.L6_2.Exercises
-open Cats Cats.I.L2_1 Cats.I.L10_1 Cats.II.L6_2
+open Cats Cats.I.L2_1 Cats.I.L10_1 Cats.II.L3_2 Cats.II.L6_2
 
 /-! ### Free monoids and the hom-sets -/
 
@@ -35,29 +36,15 @@ theorem one_generator (M : Mon) (m : M.Carrier) :
   sorry
 -- #endregion
 
--- #region evaluate_not_iso
-theorem evaluate_not_iso (M : Mon) : ¬ IsIso (evaluate M) := by
-  sorry
--- #endregion
-
--- #region forget_faithful
-theorem forget_faithful {M N : Mon} (g h : M ⟶ N) (e : U.map g = U.map h) : g = h := by
-  sorry
-
-theorem forget_not_full : ¬ ∃ h : natAdd ⟶ natAdd, U.map h = Nat.succ := by
+-- #region eval_not_iso
+theorem eval_not_iso (M : Mon) : ¬ IsIso (eval M) := by
   sorry
 -- #endregion
 
 /-! ### Free, elsewhere -/
 
--- #region pointed_adj
-def pointedAdj : Adjunction addPoint forgetPoint where
-  unit   := { app := fun _ x => sorry, naturality := sorry }
-  counit := { app := fun P => ⟨orPoint P, rfl⟩, naturality := sorry }
-  triangle_left  := sorry
-  triangle_right := sorry
-
-/-- Its monad flattens two layers of `Option`. -/
+-- #region pointed_join
+/-- The monad of pointed types flattens two layers of `Option`. -/
 theorem pointed_join (X : Type) : (monadOf pointedAdj).μ.app X = @optJoin X := by
   sorry
 -- #endregion

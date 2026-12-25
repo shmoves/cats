@@ -5,59 +5,13 @@ Definitions used by the chapter and the exercises.
 import Cats.Adjunction
 import Cats.I.L2_1.Defs
 import Cats.I.L10_1.Defs
+import Cats.II.L3_2.Defs
 namespace Cats.II.L6_2
-open Cats Cats.I.L10_1
+open Cats Cats.I.L10_1 Cats.II.L3_2
 
-/-! ## Monoids, as in Lecture II 3.2 -/
+/-! ## The free functor. `Mon`, `U`, `lists`, `fold` and `eval` are from Lecture II 3.2 -/
 
--- #region mon
-/-- A monoid, as in Lecture II 3.2: elements, an operation, a unit, and the laws. -/
-structure Mon where
-  Carrier : Type
-  mul : Carrier → Carrier → Carrier
-  one : Carrier
-  one_mul : ∀ a, mul one a = a
-  mul_one : ∀ a, mul a one = a
-  mul_assoc : ∀ a b c, mul (mul a b) c = mul a (mul b c)
-
-/-- A homomorphism: a function on elements that respects unit and operation. -/
-structure MonHom (M N : Mon) where
-  toFun : M.Carrier → N.Carrier
-  map_one : toFun M.one = N.one
-  map_mul : ∀ a b, toFun (M.mul a b) = N.mul (toFun a) (toFun b)
--- #endregion
-
-theorem MonHom.ext {M N : Mon} {g h : MonHom M N} (e : g.toFun = h.toFun) : g = h := by
-  cases g; cases h; cases e; rfl
-
-instance monCategory : Category Mon where
-  Hom := MonHom
-  id M := ⟨fun a => a, rfl, fun _ _ => rfl⟩
-  comp g f :=
-    { toFun := fun a => g.toFun (f.toFun a)
-      map_one := by rw [f.map_one, g.map_one]
-      map_mul := fun a b => by rw [f.map_mul, g.map_mul] }
-  id_comp _ := rfl
-  comp_id _ := rfl
-  assoc _ _ _ := rfl
-
-/-- Lists over `X` with `++`: the free monoid on `X`. -/
-def lists (X : Type) : Mon :=
-  ⟨List X, (· ++ ·), [], List.nil_append, List.append_nil, List.append_assoc⟩
-
-def natAdd : Mon := ⟨Nat, (· + ·), 0, Nat.zero_add, Nat.add_zero, Nat.add_assoc⟩
-def natMul : Mon := ⟨Nat, (· * ·), 1, Nat.one_mul, Nat.mul_one, Nat.mul_assoc⟩
-
-/-! ## The two functors -/
-
--- #region functors
-/-- The forgetful functor: down from monoids to types. -/
-def U : Functor Mon Type where
-  obj M := M.Carrier
-  map h := h.toFun
-  map_id _ := rfl
-  map_comp _ _ := rfl
-
+-- #region free
 /-- The free functor: up from types to monoids. On arrows it is `List.map`. -/
 def F : Functor Type Mon where
   obj X := lists X
@@ -68,48 +22,26 @@ def F : Functor Type Mon where
 
 /-! ## Unit and counit -/
 
--- #region evaluate
-/-- Multiply out a list of elements of `M`. -/
-def multiply (M : Mon) : List M.Carrier → M.Carrier
-  | []      => M.one
-  | m :: ms => M.mul m (multiply M ms)
-
-theorem multiply_append (M : Mon) (xs ys : List M.Carrier) :
-    multiply M (xs ++ ys) = M.mul (multiply M xs) (multiply M ys) := by
-  induction xs with
-  | nil => exact (M.one_mul _).symm
-  | cons x xs ih =>
-    show M.mul x (multiply M (xs ++ ys)) = _
-    rw [ih]; exact (M.mul_assoc _ _ _).symm
-
-/-- As an arrow of `Mon`, from the free monoid on *all* elements of `M` to `M`. -/
-def evaluate (M : Mon) : F.obj (U.obj M) ⟶ M :=
-  ⟨multiply M, rfl, multiply_append M⟩
--- #endregion
-
 -- #region evaluate-tests
 def numbers : List Nat := [2, 3, 4]
 def words : List (List Char) := [['a', 'b'], [], ['c']]
 
-example : multiply natAdd numbers = (9 : Nat)  := rfl     -- one list of elements, two monoids
-example : multiply natMul numbers = (24 : Nat) := rfl
-example : multiply (lists Char) words = ['a', 'b', 'c'] := rfl
+example : (eval natAdd).toFun numbers = (9 : Nat)  := rfl     -- one list of elements, two monoids
+example : (eval natMul).toFun numbers = (24 : Nat) := rfl
+example : (eval (lists Char)).toFun words = ['a', 'b', 'c'] := rfl
 -- #endregion
 
 -- #region two-facts
 /-- A homomorphism may be applied after multiplying out, or before. This is naturality of ε. -/
-theorem hom_multiply {M N : Mon} (h : M ⟶ N) (ms : List M.Carrier) :
-    h.toFun (multiply M ms) = multiply N (ms.map h.toFun) := by
+theorem hom_eval {M N : Mon} (h : M ⟶ N) (ms : List M.Carrier) :
+    h.toFun ((eval M).toFun ms) = (eval N).toFun (ms.map h.toFun) := by
   induction ms with
   | nil => exact h.map_one
-  | cons m ms ih =>
-    calc h.toFun (M.mul m (multiply M ms))
-      _ = N.mul (h.toFun m) (h.toFun (multiply M ms))          := h.map_mul _ _
-      _ = N.mul (h.toFun m) (multiply N (ms.map h.toFun)) := by rw [ih]
+  | cons m ms ih => exact (h.map_mul _ _).trans (congrArg (N.mul (h.toFun m)) ih)
 
 /-- Cut a list into one-entry lists and join them: nothing has changed. -/
-theorem multiply_singles (X : Type) (xs : List X) :
-    multiply (lists X) (xs.map fun x => [x]) = xs := by
+theorem eval_singles (X : Type) (xs : List X) :
+    (eval (lists X)).toFun (xs.map fun x => [x]) = xs := by
   induction xs with
   | nil => rfl
   | cons x xs ih => exact congrArg (x :: ·) ih
@@ -119,10 +51,10 @@ theorem multiply_singles (X : Type) (xs : List X) :
 /-- Free is left adjoint to forgetful. -/
 def freeForget : Adjunction F U where
   unit   := { app := fun _ x => [x],  naturality := fun _ => rfl }          -- wrap
-  counit := { app := evaluate                                               -- evaluate
-              naturality := fun h => MonHom.ext (funext (hom_multiply h)) }
-  triangle_left  X := MonHom.ext (funext (multiply_singles X))   -- [1, 2] ↦ [[1], [2]] ↦ [1, 2]
-  triangle_right M := funext M.mul_one                           -- m ↦ [m] ↦ m · e
+  counit := { app := eval                                                   -- evaluate
+              naturality := fun h => MonHom.ext (funext (hom_eval h)) }
+  triangle_left  X := MonHom.ext (funext (eval_singles X))   -- [1, 2] ↦ [[1], [2]] ↦ [1, 2]
+  triangle_right M := funext M.mul_one                       -- m ↦ [m] ↦ m · e
 -- #endregion
 
 /-! ## The two directions between the hom-sets, for any adjunction -/
@@ -145,38 +77,38 @@ def toLeft (adj : Adjunction L R) {d : D} {c : C} (q : d ⟶ R.obj c) : L.obj d 
 -- #region components
 /-- The unit and the counit with their types written out: `(R ∘ L) d` as `R (L d)`, and so on. -/
 def wrap (adj : Adjunction L R) (d : D) : d ⟶ R.obj (L.obj d) := adj.unit.app d
-def eval (adj : Adjunction L R) (c : C) : L.obj (R.obj c) ⟶ c := adj.counit.app c
+def unwrap (adj : Adjunction L R) (c : C) : L.obj (R.obj c) ⟶ c := adj.counit.app c
 
 theorem wrap_nat (adj : Adjunction L R) {d d' : D} (q : d ⟶ d') :
     R.map (L.map q) ⊚ wrap adj d = wrap adj d' ⊚ q := adj.unit.naturality q
-theorem eval_nat (adj : Adjunction L R) {c c' : C} (h : c ⟶ c') :
-    h ⊚ eval adj c = eval adj c' ⊚ L.map (R.map h) := adj.counit.naturality h
-theorem eval_wrap (adj : Adjunction L R) (d : D) :
-    eval adj (L.obj d) ⊚ L.map (wrap adj d) = 𝟙 (L.obj d) := adj.triangle_left d
-theorem wrap_eval (adj : Adjunction L R) (c : C) :
-    R.map (eval adj c) ⊚ wrap adj (R.obj c) = 𝟙 (R.obj c) := adj.triangle_right c
+theorem unwrap_nat (adj : Adjunction L R) {c c' : C} (h : c ⟶ c') :
+    h ⊚ unwrap adj c = unwrap adj c' ⊚ L.map (R.map h) := adj.counit.naturality h
+theorem unwrap_wrap (adj : Adjunction L R) (d : D) :
+    unwrap adj (L.obj d) ⊚ L.map (wrap adj d) = 𝟙 (L.obj d) := adj.triangle_left d
+theorem wrap_unwrap (adj : Adjunction L R) (c : C) :
+    R.map (unwrap adj c) ⊚ wrap adj (R.obj c) = 𝟙 (R.obj c) := adj.triangle_right c
 -- #endregion
 
 -- #region round-trips
 /-- Down and up again: the arrow of `C` we started with. -/
 theorem up_down (adj : Adjunction L R) {d : D} {c : C} (h : L.obj d ⟶ c) :
     toLeft adj (toRight adj h) = h :=
-  calc eval adj c ⊚ L.map (R.map h ⊚ wrap adj d)
-    _ = eval adj c ⊚ (L.map (R.map h) ⊚ L.map (wrap adj d)) := by rw [L.map_comp]
-    _ = (eval adj c ⊚ L.map (R.map h)) ⊚ L.map (wrap adj d) := (Category.assoc _ _ _).symm
-    _ = (h ⊚ eval adj (L.obj d)) ⊚ L.map (wrap adj d)       := by rw [eval_nat]
-    _ = h ⊚ (eval adj (L.obj d) ⊚ L.map (wrap adj d))       := Category.assoc _ _ _
-    _ = h                                                   := by rw [eval_wrap, Category.comp_id]
+  calc unwrap adj c ⊚ L.map (R.map h ⊚ wrap adj d)
+    _ = unwrap adj c ⊚ (L.map (R.map h) ⊚ L.map (wrap adj d)) := by rw [L.map_comp]
+    _ = (unwrap adj c ⊚ L.map (R.map h)) ⊚ L.map (wrap adj d) := (Category.assoc _ _ _).symm
+    _ = (h ⊚ unwrap adj (L.obj d)) ⊚ L.map (wrap adj d)       := by rw [unwrap_nat]
+    _ = h ⊚ (unwrap adj (L.obj d) ⊚ L.map (wrap adj d))       := Category.assoc _ _ _
+    _ = h                                                     := by rw [unwrap_wrap, Category.comp_id]
 
 /-- Up and down again: the arrow of `D` we started with. -/
 theorem down_up (adj : Adjunction L R) {d : D} {c : C} (q : d ⟶ R.obj c) :
     toRight adj (toLeft adj q) = q :=
-  calc R.map (eval adj c ⊚ L.map q) ⊚ wrap adj d
-    _ = (R.map (eval adj c) ⊚ R.map (L.map q)) ⊚ wrap adj d := by rw [R.map_comp]
-    _ = R.map (eval adj c) ⊚ (R.map (L.map q) ⊚ wrap adj d) := Category.assoc _ _ _
-    _ = R.map (eval adj c) ⊚ (wrap adj (R.obj c) ⊚ q)       := by rw [wrap_nat]
-    _ = (R.map (eval adj c) ⊚ wrap adj (R.obj c)) ⊚ q       := (Category.assoc _ _ _).symm
-    _ = q                                                   := by rw [wrap_eval, Category.id_comp]
+  calc R.map (unwrap adj c ⊚ L.map q) ⊚ wrap adj d
+    _ = (R.map (unwrap adj c) ⊚ R.map (L.map q)) ⊚ wrap adj d := by rw [R.map_comp]
+    _ = R.map (unwrap adj c) ⊚ (R.map (L.map q) ⊚ wrap adj d) := Category.assoc _ _ _
+    _ = R.map (unwrap adj c) ⊚ (wrap adj (R.obj c) ⊚ q)       := by rw [wrap_nat]
+    _ = (R.map (unwrap adj c) ⊚ wrap adj (R.obj c)) ⊚ q       := (Category.assoc _ _ _).symm
+    _ = q                                                     := by rw [wrap_unwrap, Category.id_comp]
 -- #endregion
 
 /-! ## The monad of an adjunction -/
@@ -186,23 +118,23 @@ theorem down_up (adj : Adjunction L R) {d : D} {c : C} (q : d ⟶ R.obj c) :
 def monadOf (adj : Adjunction L R) : MonadOn (R.comp L) where
   η := adj.unit
   μ :=
-    { app := fun d => R.map (eval adj (L.obj d))
+    { app := fun d => R.map (unwrap adj (L.obj d))
       naturality := fun {d d'} q =>
-        calc R.map (L.map q) ⊚ R.map (eval adj (L.obj d))
-          _ = R.map (L.map q ⊚ eval adj (L.obj d)) := (R.map_comp _ _).symm
-          _ = R.map (eval adj (L.obj d') ⊚ L.map (R.map (L.map q))) := by rw [eval_nat]
-          _ = R.map (eval adj (L.obj d')) ⊚ R.map (L.map (R.map (L.map q))) := R.map_comp _ _ }
-  left_unit d := wrap_eval adj (L.obj d)             -- the triangle identity of R, at L d
+        calc R.map (L.map q) ⊚ R.map (unwrap adj (L.obj d))
+          _ = R.map (L.map q ⊚ unwrap adj (L.obj d)) := (R.map_comp _ _).symm
+          _ = R.map (unwrap adj (L.obj d') ⊚ L.map (R.map (L.map q))) := by rw [unwrap_nat]
+          _ = R.map (unwrap adj (L.obj d')) ⊚ R.map (L.map (R.map (L.map q))) := R.map_comp _ _ }
+  left_unit d := wrap_unwrap adj (L.obj d)             -- the triangle identity of R, at L d
   right_unit d :=                                    -- the triangle identity of L, under R
-    calc R.map (eval adj (L.obj d)) ⊚ R.map (L.map (wrap adj d))
-      _ = R.map (eval adj (L.obj d) ⊚ L.map (wrap adj d)) := (R.map_comp _ _).symm
-      _ = R.map (𝟙 (L.obj d)) := by rw [eval_wrap]
+    calc R.map (unwrap adj (L.obj d)) ⊚ R.map (L.map (wrap adj d))
+      _ = R.map (unwrap adj (L.obj d) ⊚ L.map (wrap adj d)) := (R.map_comp _ _).symm
+      _ = R.map (𝟙 (L.obj d)) := by rw [unwrap_wrap]
       _ = 𝟙 (R.obj (L.obj d)) := R.map_id _
   assoc d :=                                         -- naturality of ε, at an arrow that is itself ε
-    let e := eval adj (L.obj d)
-    calc R.map e ⊚ R.map (eval adj (L.obj (R.obj (L.obj d))))
-      _ = R.map (e ⊚ eval adj (L.obj (R.obj (L.obj d)))) := (R.map_comp _ _).symm
-      _ = R.map (e ⊚ L.map (R.map e)) := congrArg (fun k => R.map k) (eval_nat adj e)
+    let e := unwrap adj (L.obj d)
+    calc R.map e ⊚ R.map (unwrap adj (L.obj (R.obj (L.obj d))))
+      _ = R.map (e ⊚ unwrap adj (L.obj (R.obj (L.obj d)))) := (R.map_comp _ _).symm
+      _ = R.map (e ⊚ L.map (R.map e)) := congrArg (fun k => R.map k) (unwrap_nat adj e)
       _ = R.map e ⊚ R.map (L.map (R.map e)) := R.map_comp _ _
 -- #endregion
 
@@ -210,7 +142,7 @@ def monadOf (adj : Adjunction L R) : MonadOn (R.comp L) where
 /-- The fish of that monad, "g after f": run `f`, apply `g` inside, flatten. -/
 def after (adj : Adjunction L R) {x y z : D}
     (g : y ⟶ R.obj (L.obj z)) (f : x ⟶ R.obj (L.obj y)) : x ⟶ R.obj (L.obj z) :=
-  R.map (eval adj (L.obj z)) ⊚ R.map (L.map g) ⊚ f
+  R.map (unwrap adj (L.obj z)) ⊚ R.map (L.map g) ⊚ f
 -- #endregion
 end
 
@@ -220,7 +152,7 @@ end
 /-- The multiplication is the `join` of Lecture I 10.1: join a list of lists with `++`. -/
 theorem list_join (X : Type) : (monadOf freeForget).μ.app X = @listJoin X := by
   funext xss
-  show multiply (lists X) xss = listJoin xss
+  show (eval (lists X)).toFun xss = listJoin xss
   induction xss with
   | nil => rfl
   | cons xs xss ih => exact congrArg (List.append xs) ih
@@ -307,6 +239,20 @@ def addPoint : Functor Type Pointed where
 def orPoint (P : Pointed) : Option P.Carrier → P.Carrier
   | some p => p
   | none   => P.point
+-- #endregion
+
+-- #region pointed-adj
+/-- Adding a point is left adjoint to forgetting it (compare Lecture II 5.2). -/
+def pointedAdj : Adjunction addPoint forgetPoint where
+  unit   := { app := fun _ x => some x, naturality := fun _ => rfl }
+  counit :=
+    { app := fun P => ⟨orPoint P, rfl⟩
+      naturality := fun h => PointedHom.ext (funext fun o => by
+        cases o with
+        | none => exact h.map_point
+        | some p => rfl) }
+  triangle_left _ := PointedHom.ext (funext fun o => by cases o <;> rfl)
+  triangle_right _ := rfl
 -- #endregion
 
 -- #region preorders

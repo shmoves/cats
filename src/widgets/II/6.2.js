@@ -99,7 +99,7 @@ window.CatsLogicII6_2 = (() => {
       return `<h4>How many arrows, upstairs and downstairs?</h4>
 <p>Each cell shows two numbers. First, the homomorphisms from the row to the column. Second, the functions: from <em>all elements</em> of the row, or in the last two rows from the <em>generators</em>. Click a cell.</p>
 <div class="table"><table class="grid-table"><tr><th>from</th>${T.map((n, i) => `<th scope="col" class="${i === t ? 'hot' : ''}">to ${n.name}</th>`).join('')}</tr>
-${S.map(r => `<tr><th scope="row" style="text-align:left" class="${r === s ? 'hot' : ''}">${nameOf(r)}</th>${T.map((n, i) => { const [x, y] = cell(r, n); return `<td><button style="width:auto;padding:0 .5rem" data-cell="${r},${i}" aria-pressed="${r === s && i === t}" aria-label="from ${nameOf(r)} to ${n.name}: ${x} homomorphisms, ${y} functions">${x} / ${y}</button></td>`; }).join('')}</tr>`).join('')}</table></div>
+${S.map(r => `<tr><th scope="row" style="text-align:left" class="${r === s ? 'hot' : ''}">${nameOf(r)}</th>${T.map((n, i) => { const [x, y] = cell(r, n); return `<td><button style="width:auto;padding:0 .5rem" data-cell="${r},${i}" aria-pressed="${r === s && i === t}" aria-label="from ${nameOf(r)} to ${n.name}: ${x} homomorphisms, ${y} functions">${x}&nbsp;/&nbsp;${y}</button></td>`; }).join('')}</tr>`).join('')}</table></div>
 <div aria-live="polite"><p><b>From ${nameOf(s)} to ${N.name}: ${h} ${h === 1 ? 'homomorphism' : 'homomorphisms'}, ${f} ${f === 1 ? 'function' : 'functions'}.</b></p>${detail}</div>`;
     }, d => { if (!d.cell) return false; const [r, i] = d.cell.split(','); s = r; t = +i; });
   });

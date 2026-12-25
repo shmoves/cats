@@ -3,7 +3,7 @@ Lecture II 6.2: SOLUTIONS. Spoilers! Work in `Exercises.lean` first.
 -/
 import Cats.II.L6_2.Defs
 namespace Cats.II.L6_2.Solutions
-open Cats Cats.I.L2_1 Cats.I.L10_1 Cats.II.L6_2
+open Cats Cats.I.L2_1 Cats.I.L10_1 Cats.II.L3_2 Cats.II.L6_2
 
 /-! ### Free monoids and the hom-sets -/
 
@@ -19,44 +19,22 @@ theorem one_generator (M : Mon) (m : M.Carrier) :
     _ = toLeft freeForget (fun _ => m) := by rw [same]
 -- #endregion
 
--- #region evaluate_not_iso
-theorem evaluate_not_iso (M : Mon) : ¬ IsIso (evaluate M) := by
+-- #region eval_not_iso
+theorem eval_not_iso (M : Mon) : ¬ IsIso (eval M) := by
   intro ⟨g, gh, _⟩
   -- `[e]` and `[]` have the same value …
-  have same : (evaluate M).toFun [M.one] = (evaluate M).toFun [] := M.mul_one M.one
+  have same : (eval M).toFun [M.one] = (eval M).toFun [] := M.mul_one M.one
   -- … so a way back would make them equal.
-  have back (ms : List M.Carrier) : g.toFun ((evaluate M).toFun ms) = ms :=
+  have back (ms : List M.Carrier) : g.toFun ((eval M).toFun ms) = ms :=
     congrFun (congrArg MonHom.toFun gh) ms
   have clash : [M.one] = [] := (back _).symm.trans ((congrArg g.toFun same).trans (back _))
   cases clash
 -- #endregion
 
--- #region forget_faithful
-theorem forget_faithful {M N : Mon} (g h : M ⟶ N) (e : U.map g = U.map h) : g = h :=
-  MonHom.ext e
-
-theorem forget_not_full : ¬ ∃ h : natAdd ⟶ natAdd, U.map h = Nat.succ := by
-  intro ⟨h, e⟩
-  have zero : h.toFun (0 : Nat) = (0 : Nat) := h.map_one
-  have one  : h.toFun (0 : Nat) = (1 : Nat) := congrFun e (0 : Nat)
-  cases zero.symm.trans one
--- #endregion
-
 /-! ### Free, elsewhere -/
 
--- #region pointed_adj
-def pointedAdj : Adjunction addPoint forgetPoint where
-  unit   := { app := fun _ x => some x, naturality := fun _ => rfl }
-  counit :=
-    { app := fun P => ⟨orPoint P, rfl⟩
-      naturality := fun h => PointedHom.ext (funext fun o => by
-        cases o with
-        | none => exact h.map_point
-        | some p => rfl) }
-  triangle_left _ := PointedHom.ext (funext fun o => by cases o <;> rfl)
-  triangle_right _ := rfl
-
-/-- Its monad flattens two layers of `Option`. -/
+-- #region pointed_join
+/-- The monad of pointed types flattens two layers of `Option`. -/
 theorem pointed_join (X : Type) : (monadOf pointedAdj).μ.app X = @optJoin X := by
   funext o
   cases o with
@@ -113,7 +91,7 @@ theorem parity_empty {X : Type} (h : parity ⟶ F.obj X) : h.toFun true = ([] : 
 -- #region bind_free
 theorem bind_free {X Y : Type} (f : X → List Y) (xs : List X) :
     (toLeft freeForget (c := F.obj Y) f).toFun xs = listBind xs f := by
-  show multiply (lists Y) (xs.map f) = listJoin (xs.map f)
+  show (eval (lists Y)).toFun (xs.map f) = listJoin (xs.map f)
   exact congrFun (list_join Y) (xs.map f)
 -- #endregion
 
@@ -127,12 +105,12 @@ variable {C : Type u₁} [Category.{u₁, v₁} C] {D : Type u₂} [Category.{u�
 theorem upstairs (adj : Adjunction L R) {x y z : D}
     (g : y ⟶ R.obj (L.obj z)) (f : x ⟶ R.obj (L.obj y)) :
     toLeft adj (after adj g f) = toLeft adj g ⊚ toLeft adj f :=
-  calc eval adj (L.obj z) ⊚ L.map (R.map (eval adj (L.obj z)) ⊚ R.map (L.map g) ⊚ f)
-    _ = eval adj (L.obj z) ⊚ L.map (R.map (toLeft adj g) ⊚ f) := by
+  calc unwrap adj (L.obj z) ⊚ L.map (R.map (unwrap adj (L.obj z)) ⊚ R.map (L.map g) ⊚ f)
+    _ = unwrap adj (L.obj z) ⊚ L.map (R.map (toLeft adj g) ⊚ f) := by
           rw [← Category.assoc (R.map _) (R.map _) f, ← R.map_comp]; rfl
-    _ = (eval adj (L.obj z) ⊚ L.map (R.map (toLeft adj g))) ⊚ L.map f := by
+    _ = (unwrap adj (L.obj z) ⊚ L.map (R.map (toLeft adj g))) ⊚ L.map f := by
           rw [L.map_comp, Category.assoc]
-    _ = (toLeft adj g ⊚ eval adj (L.obj y)) ⊚ L.map f := by rw [eval_nat]
+    _ = (toLeft adj g ⊚ unwrap adj (L.obj y)) ⊚ L.map f := by rw [unwrap_nat]
     _ = toLeft adj g ⊚ toLeft adj f := Category.assoc _ _ _
 end
 -- #endregion
