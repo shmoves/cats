@@ -2,8 +2,8 @@
 Lecture II 6.1: EXERCISES. Replace each `sorry` with a proof or a definition.
 
 For `adj : Adjunction L R`, from `Defs.lean`:
-  `toRight adj f`          the partner of `f : L.obj d ⟶ c`, an arrow `d ⟶ R.obj c`
-  `toLeft adj g`           the partner of `g : d ⟶ R.obj c`, an arrow `L.obj d ⟶ c`
+  `toRight adj f`          the translation of `f : L.obj d ⟶ c`, an arrow `d ⟶ R.obj c`
+  `toLeft adj g`           the translation of `g : d ⟶ R.obj c`, an arrow `L.obj d ⟶ c`
   `toLeft_toRight adj f`   `toLeft adj (toRight adj f) = f`, and `toRight_toLeft adj g` the other one
   `toRight_after adj f k`  `toRight adj (k ⊚ f) = R.map k ⊚ toRight adj f`
   `toRight_before adj f h` `toRight adj (f ⊚ L.map h) = toRight adj f ⊚ h`

@@ -9,7 +9,7 @@ for (const f of ['widgets.js', 'widgets/II/6.1.js']) vm.runInContext(readFileSyn
 const L = ctx.window.CatsLogic6_1, fns = (n, m) => plain([...ctx.window.CatsLogic.functions(n, m)]), plain = x => JSON.parse(JSON.stringify(x));
 const all = P => P.names.map((_, i) => i);
 
-test('product: partners by unit and counit agree with the direct formula, and undo each other', () => {
+test('product: translations by unit and counit agree with the direct formula, and undo each other', () => {
   const A = L.ADJ.product, seen = new Set();
   for (const p of fns(3, 2)) for (const q of fns(3, 3)) {
     const m = A.toRight({ p, q });

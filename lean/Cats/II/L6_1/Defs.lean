@@ -1,12 +1,15 @@
 /-
 Lecture II 6.1: Examples of adjunctions. Definitions used by the exercises.
-`Adjunction` is in `Cats/Adjunction.lean`, cones and limits in `Cats/Limits.lean`.
+`Adjunction` is in `Cats/Adjunction.lean`, cones and limits in `Cats/Limits.lean`,
+`mapCone` and `PreservesLimit` in `Cats/II/L3_1/Defs.lean`.
 -/
 import Cats.Adjunction
 import Cats.Limits
 import Cats.I.L2_1.Defs
+import Cats.II.L3_1.Defs
 namespace Cats.II.L6_1
 open Cats Cats.I.L2_1
+open Cats.II.L3_1 (Cocone mapCone PreservesLimit)
 
 universe u v u₁ v₁ u₂ v₂
 
@@ -58,14 +61,14 @@ theorem toRight_toLeft (adj : Adjunction L R) {d : D} {c : C} (g : d ⟶ R.obj c
 -- #endregion
 
 -- #region transpose-natural
-/-- Naturality on the side of `C`: an arrow `k` after `f` becomes `R k` after its partner. -/
+/-- Naturality on the side of `C`: an arrow `k` after `f` becomes `R k` after its translation. -/
 theorem toRight_after (adj : Adjunction L R) {d : D} {c c' : C} (f : L.obj d ⟶ c) (k : c ⟶ c') :
     toRight adj (k ⊚ f) = R.map k ⊚ toRight adj f := by
   let η (x : D) : x ⟶ R.obj (L.obj x) := adj.unit.app x
   show R.map (k ⊚ f) ⊚ η d = R.map k ⊚ (R.map f ⊚ η d)
   rw [R.map_comp, Category.assoc]
 
-/-- Naturality on the side of `D`: `L h` before `f` becomes `h` before its partner. -/
+/-- Naturality on the side of `D`: `L h` before `f` becomes `h` before its translation. -/
 theorem toRight_before (adj : Adjunction L R) {d d' : D} {c : C} (f : L.obj d ⟶ c) (h : d' ⟶ d) :
     toRight adj (f ⊚ L.map h) = toRight adj f ⊚ h := by
   let η (x : D) : x ⟶ R.obj (L.obj x) := adj.unit.app x
@@ -93,7 +96,7 @@ theorem Universal.ext {L : Functor D C} {c : C} (u : Universal L c) {d : D} {g h
 
 -- #region right-adjoint
 /-- With a universal arrow for every `c`, the objects form a functor.
-What it does to an arrow `k` is forced: it is the partner of `k ⊚ arrow`. -/
+What it does to an arrow `k` is forced: it is the translation of `k ⊚ arrow`. -/
 def rightAdjoint (L : Functor D C) (un : ∀ c, Universal L c) : Functor C D where
   obj c := (un c).obj
   map {c c'} k := (un c').lift (k ⊚ (un c).arrow)
@@ -221,7 +224,7 @@ instance : Products Type where
 
 -- #region product-values
 def isLong (s : String) : Bool := s.length > 3
-/-- The pair of functions, as one arrow `Δ String ⟶ (Nat, Bool)`, and its partner. -/
+/-- The pair of functions, as one arrow `Δ String ⟶ (Nat, Bool)`, and its translation. -/
 def both : String → Nat × Bool :=
   toRight (productAdjunction Type) (d := String) (c := (Nat, Bool)) (String.length, isLong)
 
@@ -509,21 +512,8 @@ section
 variable {J : Type u} [Category.{u, v} J] {C : Type u₁} [Category.{u₁, v₁} C]
   {D : Type u₂} [Category.{u₂, v₂} D]
 
--- #region map-cone
-/-- A functor sends a cone over `K` to a cone over `R ∘ K` (Lecture 3.1). -/
-def mapCone (R : Functor C D) {K : Functor J C} {c : C} (μ : Cone K c) :
-    Cone (R.comp K) (R.obj c) where
-  app j := R.map (μ.app j)
-  naturality {i j} k :=
-    let p (i : J) : c ⟶ K.obj i := μ.app i
-    calc R.map (K.map k) ⊚ R.map (p i)
-      _ = R.map (K.map k ⊚ p i) := (R.map_comp _ _).symm
-      _ = R.map (p j) := congrArg R.map ((μ.naturality k).trans (Category.comp_id _))
-      _ = R.map (p j) ⊚ 𝟙 (R.obj c) := (Category.comp_id _).symm
--- #endregion
-
 -- #region transpose-cone
-/-- The partners of the legs of a cone over `R ∘ K` form a cone over `K`. -/
+/-- The translations of the legs of a cone over `R ∘ K` form a cone over `K`. -/
 def leftCone {L : Functor D C} {R : Functor C D} (adj : Adjunction L R) {K : Functor J C} {d : D}
     (μ : Cone (R.comp K) d) : Cone K (L.obj d) where
   app j := toLeft adj (d := d) (c := K.obj j) (μ.app j)
@@ -538,7 +528,7 @@ def leftCone {L : Functor D C} {R : Functor C D} (adj : Adjunction L R) {K : Fun
 -- #region preserves-limits
 /-- A right adjoint sends limit cones to limit cones. -/
 theorem right_adjoint_preserves {L : Functor D C} {R : Functor C D} (adj : Adjunction L R)
-    {K : Functor J C} {l : C} {π : Cone K l} (lim : IsLimit π) : IsLimit (mapCone R π) where
+    (K : Functor J C) : PreservesLimit R K := fun {l} π lim => {
   factor {d} μ := by
     obtain ⟨f, hf⟩ := lim.factor (leftCone adj μ)        -- move the cone to C, factor it there
     refine ⟨toRight adj f, NatTrans.ext fun j => ?_⟩     -- and move the arrow back
@@ -557,7 +547,7 @@ theorem right_adjoint_preserves {L : Functor D C} {R : Functor C D} (adj : Adjun
       show p j ⊚ toLeft adj g = p j ⊚ toLeft adj h
       rw [← toLeft_toRight adj (p j ⊚ toLeft adj g), toRight_after, toRight_toLeft, leg,
         ← toLeft_toRight adj (p j ⊚ toLeft adj h), toRight_after, toRight_toLeft]
-    rw [← toRight_toLeft adj g, same, toRight_toLeft]
+    rw [← toRight_toLeft adj g, same, toRight_toLeft] }
 -- #endregion
 end
 

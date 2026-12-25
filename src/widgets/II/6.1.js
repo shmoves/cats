@@ -1,6 +1,6 @@
 // Lecture II 6.1. CatsLogic6_1 is pure and tested in test/II/6.1.test.mjs; the rest draws it.
 window.CatsLogic6_1 = (() => {
-  /* ---------- Partners: three adjunctions between finite sets ---------- */
+  /* ---------- Translations: three adjunctions between finite sets ---------- */
   // Finite functions are arrays of indices. A function space element is an array too.
   const range = n => [...Array(n).keys()];
   const NAMES = {
@@ -106,7 +106,7 @@ window.CatsLogic6_1 = (() => {
   const steps = (head, rows) => `<div class="table"><table><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
   const two = (a, b) => `<div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))">${a}${b}</div>`;
 
-  /* ---------- Edit one arrow, watch its partner ---------- */
+  /* ---------- Edit one arrow, watch its translation ---------- */
   register('x6_1-partner', root => {
     const TITLES = { product: 'Δ ⊣ ×', sum: '+ ⊣ Δ', curry: '– × A ⊣ (–)^A' };
     let mode = 'product';
@@ -118,14 +118,14 @@ window.CatsLogic6_1 = (() => {
       if (mode === 'product') {
         const pairs = N.a.flatMap((_, i) => N.b.map((_, j) => [i, j])), pn = ([i, j]) => `(${N.a[i]}, ${N.b[j]})`;
         edit = `<p><b class="hat-c">Left side:</b> one arrow (p, q) : (C, C) → (A, B) of the product category, so two functions.</p>${two(grid('p : C → A', N.c, N.a, (i, j) => now.p[i] === j, 'p'), grid('q : C → B', N.c, N.b, (i, j) => now.q[i] === j, 'q'))}
-<p><b class="hat-c">Right side:</b> its partner, one function m : C → A × B.</p>${grid('m : C → A × B', N.c, pairs.map(pn), (i, j) => g[i][0] === pairs[j][0] && g[i][1] === pairs[j][1], 'm')}`;
+<p><b class="hat-c">Right side:</b> its translation, one function m : C → A × B.</p>${grid('m : C → A × B', N.c, pairs.map(pn), (i, j) => g[i][0] === pairs[j][0] && g[i][1] === pairs[j][1], 'm')}`;
         there = steps(['x', 'unit: copy', 'then p × q'], N.c.map((x, i) => [x, `(${x}, ${x})`, pn(g[i])]));
         home = steps(['x', 'm(x)', 'counit: first part', 'counit: second part'], N.c.map((x, i) => [x, pn(g[i]), N.a[back.p[i]], N.b[back.q[i]]]));
         say = 'Two functions out of the same set are one function into the pairs.';
       } else if (mode === 'sum') {
         const tags = [...N.a.map(x => `left ${x}`), ...N.b.map(x => `right ${x}`)], split = i => (i < 2 ? [0, i] : [1, i - 2]), val = i => { const [t, k] = split(i); return now[t][k]; };
         edit = `<p><b class="hat-c">Left side:</b> one function f : A + B → C. Its inputs carry a tag.</p>${grid('f : A + B → C', tags, N.c, (i, j) => val(i) === j, 'f')}
-<p><b class="hat-c">Right side:</b> its partner, one arrow (p, q) : (A, B) → (C, C) of the product category.</p>${two(grid('p : A → C', N.a, N.c, (i, j) => g.p[i] === j, 'p'), grid('q : B → C', N.b, N.c, (i, j) => g.q[i] === j, 'q'))}`;
+<p><b class="hat-c">Right side:</b> its translation, one arrow (p, q) : (A, B) → (C, C) of the product category.</p>${two(grid('p : A → C', N.a, N.c, (i, j) => g.p[i] === j, 'p'), grid('q : B → C', N.b, N.c, (i, j) => g.q[i] === j, 'q'))}`;
         there = steps(['input', 'unit: put on the tag', 'then f'], [...N.a.map((x, i) => [x, `left ${x}`, N.c[g.p[i]]]), ...N.b.map((x, i) => [x, `right ${x}`, N.c[g.q[i]]])]);
         home = steps(['tagged input', 'p + q', 'counit: drop the tag'], tags.map((t, i) => { const [s, k] = split(i), v = N.c[(s ? g.q : g.p)[k]]; return [t, `${s ? 'right' : 'left'} ${v}`, N.c[back[s][k]]]; }));
         say = 'One function out of a tagged union is a pair of functions, one for each tag.';
@@ -133,13 +133,13 @@ window.CatsLogic6_1 = (() => {
         const inputs = N.z.flatMap((z, i) => N.a.map((a, j) => [i, j, `(${z}, ${a})`])), rows = N.b.flatMap((_, i) => N.b.map((_, j) => [i, j])), rn = ([i, j]) => `${N.b[i]}, ${N.b[j]}`;
         const table = (u, show) => `{${u.map((v, a) => `${N.a[a]} ↦ ${show(v)}`).join(', ')}}`;
         edit = `<p><b class="hat-c">Left side:</b> one function f : Z × A → B. Its input is a pair.</p>${grid('f : Z × A → B', inputs.map(s => s[2]), N.b, (i, j) => now[inputs[i][0]][inputs[i][1]] === j, 'f')}
-<p><b class="hat-c">Right side:</b> its partner g : Z → B^A. Each value of g is a whole function on {Mon, Tue}, written here as its two results in order.</p>${grid('g : Z → B^A', N.z, rows.map(rn), (i, j) => g[i][0] === rows[j][0] && g[i][1] === rows[j][1], 'g')}`;
+<p><b class="hat-c">Right side:</b> its translation g : Z → B^A. Each value of g is a whole function on {Mon, Tue}, written here as its two results in order.</p>${grid('g : Z → B^A', N.z, rows.map(rn), (i, j) => g[i][0] === rows[j][0] && g[i][1] === rows[j][1], 'g')}`;
         there = steps(['z', 'unit: wait for a day, then pair', 'then f after it'], N.z.map((z, i) => [z, table(A.unit(i, 2), ([, a]) => `(${z}, ${N.a[a]})`), table(g[i], v => N.b[v])]));
         home = steps(['(z, a)', 'g × id', 'counit: apply'], inputs.map(([i, j, name]) => [name, `(${table(g[i], v => N.b[v])}, ${N.a[j]})`, N.b[back[i][j]]]));
         say = 'A function of a pair is a function that returns functions.';
       }
       return `<h4>One arrow, two sides</h4>
-<p>Choose an adjunction. Then change the arrow on either side, and its partner follows. Below, the partner is computed with nothing but the functors, the unit and the counit.</p>
+<p>Choose an adjunction. Then change the arrow on either side, and its translation follows. Below, the translation is computed with nothing but the functors, the unit and the counit.</p>
 <div class="bar">${Object.entries(TITLES).map(([k, t]) => button(t, k === mode, `data-act="${k}"`)).join('')}</div>
 ${edit}
 <p><b>To the right</b>: unit first, then R applied to the left arrow.</p>${there}
