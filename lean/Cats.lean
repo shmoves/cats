@@ -2,6 +2,8 @@ import Cats.Category
 import Cats.Functor
 import Cats.Constructions
 import Cats.NatTrans
+import Cats.Hom
+import Cats.Limits
 import Cats.I.L1_1.Defs
 import Cats.I.L1_1.Exercises
 import Cats.I.L1_1.Solutions
