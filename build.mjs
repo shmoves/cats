@@ -197,6 +197,8 @@ cpSync(join(root, 'node_modules/katex/dist/fonts'), join(out, 'katex/fonts'), { 
 for (const f of ['style.css', 'app.js', 'widgets.js', 'widgets']) cpSync(join(root, 'src', f), join(out, f), { recursive: true });
 
 const all = [];
+const written = lectures.filter(l => existsSync(join(root, `content/${l.id}.md`)));
+const step = (l, rel, word) => (l ? `<a rel="${rel}" href="${l.id}.html"><span>${word}</span>${l.id} ${esc(l.title)}</a>` : '<span></span>');
 for (const lec of lectures) {
   const src = `content/${lec.id}.md`;
   if (!existsSync(join(root, src)) || (process.env.ONLY && process.env.ONLY !== lec.id)) continue;
@@ -206,8 +208,11 @@ for (const lec of lectures) {
   const body = md.render(read(src), env);
   all.push(...env.exercises.map(e => ({ key: `${lec.id}/${e.id.slice(3)}`, url: `${lec.url}#${e.id}`, title: `${lec.id}.${e.n} ${e.title}` })));
   const nav = `<nav class="toc" aria-label="In this chapter"><details open><summary>In this chapter</summary><ol>${env.toc.map(t => `<li><a href="#${t.id}">${t.html}</a></li>`).join('')}</ol></details></nav>`;
+  const at = written.indexOf(lec);
+  const around = `<nav class="around" aria-label="Chapters">${step(written[at - 1], 'prev', 'Previous')}${step(written[at + 1], 'next', 'Next')}</nav>`;
+  lec.count = env.exercises.length;
   const head = `<header class="chapter"><p>Lecture ${lec.id}</p><h1>${esc(lec.title)}</h1><p><a href="https://www.youtube.com/watch?v=${lec.video}">Watch the lecture on YouTube</a>. Times such as <span class="ts">12:30</span> jump to that moment in it.</p></header>`;
-  const html = page({ title: `${lec.id} ${lec.title}`, main: head + body, nav, script: existsSync(join(root, `src/widgets/${lec.id}.js`)) ? `<script src="widgets/${lec.id}.js"></script>\n` : '' });
+  const html = page({ title: `${lec.id} ${lec.title}`, main: head + body + around, nav, script: existsSync(join(root, `src/widgets/${lec.id}.js`)) ? `<script src="widgets/${lec.id}.js"></script>\n` : '' });
   checkLinks(src, html);
   built[lec.url] = html;
   writeFileSync(join(out, lec.url), html);
@@ -215,16 +220,24 @@ for (const lec of lectures) {
 }
 writeFileSync(join(out, 'exercises.js'), `window.CATS_EXERCISES=${JSON.stringify(all).replaceAll('</', '<\\/')};\n`);
 
-const list = lectures.map(l => l.ready
-  ? `<li><a href="${l.url}"><span>${l.id}</span> ${esc(l.title)}</a></li>`
-  : `<li class="todo"><span>${l.id}</span> ${esc(l.title)} <em>not written yet</em></li>`).join('');
+const parts = JSON.parse(read('content/parts.json'));
+const list = Object.entries(parts).map(([n, name]) => `<h3>${n}. ${esc(name)}</h3><ul class="lectures">${lectures.filter(l => l.id.split('.')[0] === n).map(l => l.ready
+  ? `<li><span>${l.id}</span><div><a href="${l.url}">${esc(l.title)}</a><p>${esc(l.about ?? '')}</p></div><small>${l.count} exercises</small></li>`
+  : `<li class="todo"><span>${l.id}</span><div>${esc(l.title)}<p>Not written yet</p></div></li>`).join('')}</ul>`).join('');
 writeFileSync(join(out, 'index.html'), page({ title: 'Cats: a companion to Category Theory I', cls: 'home', main: `<h1>Category theory, slowly</h1>
 <p>A companion to Bartosz Milewski's <a href="https://www.youtube.com/playlist?list=PLbgaMIhjbmEnaH_LTkxLI7FMa2HsnawM_">Category Theory I</a> lectures, written for computer scientists. Every chapter separates what is said in the language of sets from what is said in the language of categories, and uses Lean for code.</p>
 <section id="due"></section>
-<h2>Lectures</h2><ol class="lectures">${list}</ol>` }));
+<h2>How to use it</h2>
+<p>Watch a lecture, then read its chapter, or read first if the lecture went too fast. The chapters build on each other, and each one says which earlier idea it needs. When a word is unclear, the <a href="glossary.html">glossary</a> gives its meaning in both languages. Rate each exercise after you try it, and it comes back here when it is time to repeat it.</p>
+<h2>Lectures</h2>${list}` }));
 
 const gloss = { video: '', toc: [], exercises: [], widgets: new Set() };
-const glossHtml = page({ title: 'Glossary', cls: 'home', main: md.render(read('content/glossary.md').trimEnd() + '\n' + lectures.map(l => `content/glossary/${l.id}.md`).filter(f => existsSync(join(root, f))).map(f => read(f).trim() + '\n').join(''), gloss) });
+// One table per lecture. content/glossary.md holds the introduction, the table head and the rows of 2.1.
+const [glossIntro, glossHead, glossFirst] = read('content/glossary.md').match(/^([\s\S]*?)(\| Word [^\n]*\n\|[-| ]+\n)([\s\S]*)$/).slice(1);
+const glossRows = l => (l.id === '2.1' ? glossFirst : existsSync(join(root, `content/glossary/${l.id}.md`)) ? read(`content/glossary/${l.id}.md`) : '').trim();
+const glossMd = glossIntro + written.filter(glossRows).map(l => `## ${l.id} ${l.title}\n\n${glossHead}${glossRows(l)}\n`).join('\n');
+const glossBody = md.render(glossMd, gloss);
+const glossHtml = page({ title: 'Glossary', main: glossBody, nav: `<nav class="toc" aria-label="Lectures"><details open><summary>By lecture</summary><ul>${gloss.toc.map(t => `<li><a href="#${t.id}">${t.html}</a></li>`).join('')}</ul></details></nav>` });
 checkLinks('glossary', glossHtml);
 writeFileSync(join(out, 'glossary.html'), glossHtml);
 built['glossary.html'] = glossHtml;

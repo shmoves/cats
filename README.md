@@ -22,7 +22,8 @@ Open the `lean/` folder in an editor with Lean 4 support and replace the `sorry`
 | Path | What |
 |---|---|
 | `content/*.md` | One file per lecture. `AUTHORING.md` says how they are written |
-| `content/glossary.md`, `content/lectures.json` | Glossary, list of lectures |
+| `content/glossary.md`, `content/glossary/` | Glossary: introduction and 2.1, then one file of rows per lecture |
+| `content/lectures.json`, `content/parts.json` | List of lectures and the parts they belong to |
 | `lean/Cats/` | Definitions, exercises, solutions |
 | `src/` | Styles, page script, interactive parts (shared in `widgets.js`, per lecture in `widgets/`) |
 | `build.mjs`, `serve.mjs` | Generator and local server |
