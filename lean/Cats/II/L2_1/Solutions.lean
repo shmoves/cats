@@ -3,19 +3,9 @@ Lecture II 2.1: SOLUTIONS.
 -/
 import Cats.II.L2_1.Defs
 namespace Cats.II.L2_1.Solutions
-open Cats Cats.II.L2_1 Cats.I.L2_1
+open Cats Cats.I.L2_1 Cats.II.L1_2 Cats.II.L2_1
 
 universe u u₁ v₁ u₂ v₂
-
-/-! ### Two kinds of triangle -/
-
--- #region wall_moves
-/-- If a wall of the old cone commutes, so does the wall of the new one. -/
-theorem wall_moves {C : Type u₁} [Category.{u₁, v₁} C] {c' c x y : C}
-    (μx : c ⟶ x) (μy : c ⟶ y) (d : x ⟶ y) (f : c' ⟶ c) (wall : d ⊚ μx = μy) :
-    d ⊚ (μx ⊚ f) = μy ⊚ f :=
-  (Category.assoc d μx f).symm.trans (congrArg (· ⊚ f) wall)
--- #endregion
 
 /-! ### The two functors -/
 
@@ -56,12 +46,11 @@ theorem cones_is_hom {J : Type} [Category.{0, 0} J] {C : Type u} [Category.{u, 0
 theorem delta_connected {C : Type u₂} [Category.{u₂, v₂} C] {c' c : C}
     (α : NatTrans (Functor.const Shape c') (Functor.const Shape c)) :
     ∃ f : c' ⟶ c, α = (delta Shape).map f := by
-  have legA : 𝟙 c ⊚ α.app .i = α.app .k ⊚ 𝟙 c' := α.naturality .a
-  have legB : 𝟙 c ⊚ α.app .j = α.app .k ⊚ 𝟙 c' := α.naturality .b
-  refine ⟨α.app .k, NatTrans.ext fun n => ?_⟩
+  -- `α` is a cone over a constant diagram, so its walls are `𝟙 c ⊚ leg α .i = leg α .k` and so on
+  refine ⟨leg α .k, NatTrans.ext fun n => ?_⟩
   cases n
-  · exact (Category.id_comp _).symm.trans (legA.trans (Category.comp_id _))
-  · exact (Category.id_comp _).symm.trans (legB.trans (Category.comp_id _))
+  · exact (Category.id_comp (leg α .i)).symm.trans (triangle α .a)
+  · exact (Category.id_comp (leg α .j)).symm.trans (triangle α .b)
   · rfl
 -- #endregion
 
@@ -73,7 +62,7 @@ variable {J : Type u₁} [Category.{u₁, v₁} J] {C : Type u₂} [Category.{u�
 -- #region from_identity
 /-- The limit cone itself corresponds to the identity. -/
 theorem from_identity {D : Functor J C} {l : C} (π : Cone D l) : toCone π l (𝟙 l) = π :=
-  NatTrans.ext fun j => Category.comp_id (π.app j)
+  NatTrans.ext fun j => Category.comp_id (leg π j)
 -- #endregion
 
 -- #region change_diagram
@@ -81,7 +70,7 @@ theorem from_identity {D : Functor J C} {l : C} (π : Cone D l) : toCone π l (�
 theorem change_diagram {D E : Functor J C} {c' c : C} (β : NatTrans D E) (μ : Cone D c)
     (f : c' ⟶ c) :
     Cone.precomp (NatTrans.vcomp β μ) f = NatTrans.vcomp β (μ.precomp f) :=
-  NatTrans.ext fun j => Category.assoc (β.app j) (μ.app j) f
+  NatTrans.ext fun j => Category.assoc (β.app j) (leg μ j) f
 -- #endregion
 end
 

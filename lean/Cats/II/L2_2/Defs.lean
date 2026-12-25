@@ -4,28 +4,19 @@ Lecture II 2.2: Limits, Naturality. Definitions used by the exercises.
 import Cats.Hom
 import Cats.Limits
 import Cats.I.L2_1.Defs
+import Cats.II.L1_2.Defs
+import Cats.II.L2_1.Defs
 namespace Cats.II.L2_2
-open Cats Cats.I.L2_1
+open Cats Cats.I.L2_1 Cats.II.L1_2 Cats.II.L2_1
 
 universe u v
 
-/-! ## The two functors, and the family of functions between them -/
+/-! ## The family of functions between the two functors
+
+The functors themselves are `homTo l` (`Cats/Hom.lean`) and `cones D` (Lecture II 2.1). -/
 
 section
 variable {J : Type} [Category.{0, v} J] {C : Type u} [Category.{u, 0} C]
-
--- #region cones-functor
-/-- `c ↦` the set of cones over `D` with apex `c`. An arrow into the apex acts by `Cone.precomp`. -/
-def conesOver (D : Functor J C) : Functor (Op C) Type where
-  obj c := Cone D c.unop
-  map {x y} f := fun (μ : Cone D x.unop) => Cone.precomp (c' := y.unop) μ f
-  map_id x := by
-    funext μ
-    exact NatTrans.ext fun j => Category.comp_id (Obj := C) _
-  map_comp {x y z} g f := by
-    funext μ
-    exact NatTrans.ext fun j => (Category.assoc (Obj := C) (NatTrans.app μ j) f g).symm
--- #endregion
 
 -- #region element
 /-- The square, followed with one element `u`: compose with `f` before or after making the cone. -/
@@ -33,13 +24,13 @@ theorem square_at {D : Functor J C} {l c c' : C} (π : Cone D l) (u : c ⟶ l) (
     π.precomp (u ⊚ f) = (π.precomp u).precomp f := by
   apply NatTrans.ext
   intro i                                        -- one component at a time
-  exact (Category.assoc (π.app i) u f).symm      -- π_i ⊚ (u ⊚ f) = (π_i ⊚ u) ⊚ f
+  exact (Category.assoc (leg π i) u f).symm      -- π_i ⊚ (u ⊚ f) = (π_i ⊚ u) ⊚ f
 -- #endregion
 
 -- #region hom-to-cones
 /-- Any cone `π` with apex `l` gives a natural transformation. It need not be a limit cone. -/
-def homToCones {D : Functor J C} {l : C} (π : Cone D l) : NatTrans (homTo l) (conesOver D) where
-  app _ := fun u => π.precomp u
+def homToCones {D : Functor J C} {l : C} (π : Cone D l) : NatTrans (homTo l) (cones D) where
+  app c := fun u => toCone π c.unop u
   naturality f := by
     funext u
     exact (square_at π u f).symm
@@ -48,7 +39,7 @@ def homToCones {D : Functor J C} {l : C} (π : Cone D l) : NatTrans (homTo l) (c
 -- #region natural-form
 /-- Every natural family is of this kind: it is "compose with one fixed cone".
 The cone is what the component at `l` makes of the identity. -/
-theorem natural_form {D : Functor J C} {l : C} (α : NatTrans (homTo l) (conesOver D))
+theorem natural_form {D : Functor J C} {l : C} (α : NatTrans (homTo l) (cones D))
     {c : C} (u : c ⟶ l) :
     α.app ⟨c⟩ u = Cone.precomp (α.app ⟨l⟩ (𝟙 l)) u := by
   -- the square of `u`, started with the identity
@@ -58,19 +49,10 @@ theorem natural_form {D : Functor J C} {l : C} (α : NatTrans (homTo l) (conesOv
   exact sq.symm
 -- #endregion
 
--- #region limit-iff
-/-- A limit cone is a cone for which every component of the family is injective and surjective. -/
-theorem isLimit_iff {D : Functor J C} {l : C} (π : Cone D l) :
-    IsLimit π ↔ ∀ c : C, Injective (fun u : c ⟶ l => π.precomp u)
-                       ∧ Surjective (fun u : c ⟶ l => π.precomp u) :=
-  ⟨fun h _ => ⟨fun u₁ u₂ => h.unique u₁ u₂, fun μ => h.factor μ⟩,
-   fun h => ⟨fun {c} μ => (h c).2 μ, fun {c} u₁ u₂ => (h c).1 u₁ u₂⟩⟩
--- #endregion
-
 -- #region jointly-mono
 /-- Together, the arrows of `π` tell any two arrows into `l` apart. -/
 def JointlyMono {D : Functor J C} {l : C} (π : Cone D l) : Prop :=
-  ∀ (c : C) (m₁ m₂ : c ⟶ l), (∀ i, π.app i ⊚ m₁ = π.app i ⊚ m₂) → m₁ = m₂
+  ∀ (c : C) (m₁ m₂ : c ⟶ l), (∀ i, leg π i ⊚ m₁ = leg π i ⊚ m₂) → m₁ = m₂
 -- #endregion
 
 end
@@ -85,21 +67,7 @@ theorem split_lookup {A B c c' : Type} (u : c → A × B) (f : c' → c) :
       = ((fun x => (u x).1) ∘ f, (fun x => (u x).2) ∘ f) := rfl
 -- #endregion
 
-/-! ## Two small index categories -/
-
--- #region discrete-two
-/-- Two objects and no arrows except the identities. -/
-inductive Two where
-  | i | j
-
-instance : Category Two where
-  Hom a b := PLift (a = b)
-  id _ := ⟨rfl⟩
-  comp g f := ⟨f.down.trans g.down⟩
-  id_comp _ := rfl
-  comp_id _ := rfl
-  assoc _ _ _ := rfl
--- #endregion
+/-! ## The empty index category, and pairs of arrows -/
 
 -- #region discrete-empty
 /-- No objects, so nothing has to be said. -/
@@ -114,29 +82,6 @@ instance : Category Empty where
 
 section
 variable {C : Type u} [Category.{u, 0} C]
-
--- #region pair-diagram
-/-- The diagram that picks `A` and `B`. An arrow of `Two` is an equation, so it goes to an identity. -/
-def pairDiagram (A B : C) : Functor Two C where
-  obj | .i => A | .j => B
-  map {a b} h := match a, b, h with
-    | .i, .i, _ => 𝟙 A
-    | .j, .j, _ => 𝟙 B
-  map_id a := by cases a <;> rfl
-  map_comp {a b c} g f := by
-    obtain ⟨g⟩ := g; obtain ⟨f⟩ := f
-    subst f; subst g
-    cases a <;> exact (Category.id_comp _).symm
-
-/-- Two arrows `p` and `q` with the same source are a cone. The two squares are those of identities. -/
-def pairCone {A B c : C} (p : c ⟶ A) (q : c ⟶ B) : Cone (pairDiagram A B) c where
-  app | .i => p | .j => q
-  naturality {a b} h := by
-    obtain ⟨h⟩ := h; subst h
-    cases a
-    · exact (Category.id_comp p).trans (Category.comp_id p).symm
-    · exact (Category.id_comp q).trans (Category.comp_id q).symm
--- #endregion
 
 -- #region pairs-into
 /-- `c ↦` the pairs of an arrow `c ⟶ A` and an arrow `c ⟶ B`. -/
@@ -237,18 +182,18 @@ theorem number_surjective (n : Nat) : ∃ a b, number a b = n := by
 
 -- #region no-product
 /-- And still, no cone over the pair (•, •) is a limit. -/
-theorem no_product (π : Cone (pairDiagram Dot.dot Dot.dot) Dot.dot) : ¬ IsLimit π := by
+theorem no_product (π : Cone (choose Dot.dot Dot.dot) Dot.dot) : ¬ IsLimit π := by
   intro h
-  obtain ⟨m, hm⟩ := h.factor (pairCone (A := Dot.dot) (B := Dot.dot) (c := .dot) (0 : Nat) (1 : Nat))
-  obtain ⟨n, hn⟩ := h.factor (pairCone (A := Dot.dot) (B := Dot.dot) (c := .dot) (1 : Nat) (0 : Nat))
-  let p : Nat := π.app .i
-  let q : Nat := π.app .j
+  obtain ⟨m, hm⟩ := h.factor (candidate (a := Dot.dot) (b := Dot.dot) (c := .dot) (0 : Nat) (1 : Nat))
+  obtain ⟨n, hn⟩ := h.factor (candidate (a := Dot.dot) (b := Dot.dot) (c := .dot) (1 : Nat) (0 : Nat))
+  let p : Nat := leg π .one
+  let q : Nat := leg π .two
   let m' : Nat := m
   let n' : Nat := n
-  have h₁ : p + m' = 0 := congrArg (fun μ => NatTrans.app μ Two.i) hm
-  have h₂ : q + m' = 1 := congrArg (fun μ => NatTrans.app μ Two.j) hm
-  have h₃ : p + n' = 1 := congrArg (fun μ => NatTrans.app μ Two.i) hn
-  have h₄ : q + n' = 0 := congrArg (fun μ => NatTrans.app μ Two.j) hn
+  have h₁ : p + m' = 0 := congrArg (fun μ => NatTrans.app μ Pts.one) hm
+  have h₂ : q + m' = 1 := congrArg (fun μ => NatTrans.app μ Pts.two) hm
+  have h₃ : p + n' = 1 := congrArg (fun μ => NatTrans.app μ Pts.one) hn
+  have h₄ : q + n' = 0 := congrArg (fun μ => NatTrans.app μ Pts.two) hn
   omega
 -- #endregion
 

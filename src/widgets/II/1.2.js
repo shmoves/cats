@@ -195,7 +195,7 @@ ${svg(360, 310, draw(false) + draw(true) + node(p.c, 'c') + node([p.l[0] + 6, p.
 <p>Corners: ${corners.join(', ')}. It commutes because …</p>
 <div class="bar">${Object.entries(KINDS).map(([a, n]) => button(n, answer === a, `data-act="say:${a}"`)).join('')}</div>
 <div aria-live="polite">${answer ? `<p>${verdict(answer === t.kind, answer === t.kind ? 'Right.' : `Not that one. The reason is: ${KINDS[t.kind]}.`)} The equation is <b>${eq}</b>. ${why}</p>` : ''}
-<p>${right} of ${ts.length} named correctly. ${which === 'The product' ? 'The product has no other triangles, because its shape has no arrows. Every triangle in the old definition is about m.' : `There are ${many(S.arrows.length, 'triangle')} for μ, as many for π, and ${S.objects.length} for m: one for each object.`}</p></div>`;
+<p>${right} of ${ts.length} named correctly. ${which === 'The product' ? 'The product has only side triangles. Its shape has no arrows, so there are no walls.' : `There are ${many(S.arrows.length, 'wall')} for μ, as many for π, and ${S.objects.length} side triangles, those with m: one for each object.`}</p></div>`;
     }, d => {
       const [a, v] = (d.act ?? '').split(/:(.*)/);
       if (a === 'load') { which = v; k = 0; said = {}; } else if (a === 't') k = +v; else if (a === 'say') said[k] = v; else return false;

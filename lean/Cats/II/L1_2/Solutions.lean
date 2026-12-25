@@ -36,7 +36,7 @@ theorem triangle_comp {D : Functor J C} {c : C} (legs : (j : J) → (c ⟶ D.obj
 -- #endregion
 
 -- #region precomp_laws
-/-- Closing the triangles with an identity changes nothing... -/
+/-- Composing the identity before every leg changes nothing... -/
 theorem precomp_id {D : Functor J C} {c : C} (μ : Cone D c) : μ.precomp (𝟙 c) = μ :=
   NatTrans.ext fun _ => Category.comp_id _
 
@@ -76,7 +76,7 @@ theorem product_iff_limit {a b l : C} (p : l ⟶ a) (q : l ⟶ b) :
 -- #region joint_mono
 /-- The legs of a limit cone can be cancelled on the left, all together. -/
 theorem joint_mono {D : Functor J C} {l : C} {π : Cone D l} (h : IsLimit π) {c : C}
-    (f g : c ⟶ l) (same : ∀ j, π.app j ⊚ f = π.app j ⊚ g) : f = g :=
+    (f g : c ⟶ l) (same : ∀ j, leg π j ⊚ f = leg π j ⊚ g) : f = g :=
   h.unique f g (NatTrans.ext same)
 -- #endregion
 

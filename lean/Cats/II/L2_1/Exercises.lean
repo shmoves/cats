@@ -2,26 +2,20 @@
 Lecture II 2.1: EXERCISES. Replace each `sorry` with a proof or a definition.
 
 From `Cats/Limits.lean`, for `D : Functor J C`:
-  `Cone D c`          the cones over `D` with apex `c`; `μ.app j : c ⟶ D.obj j` is a leg
-  `μ.precomp f`       the cone with legs `μ.app j ⊚ f`
+  `Cone D c`          the cones over `D` with apex `c`
+  `μ.precomp f`       the cone `μ · f`, with legs `leg μ j ⊚ f`
+From Lecture 1.2:
+  `leg μ j`           the leg at `j`: the same arrow as `μ.app j`, with the plain type `c ⟶ D.obj j`
+  `triangle μ k`      the wall `D.map k ⊚ leg μ i = leg μ j`, for `k : i ⟶ j`
 From `Cats/NatTrans.lean`: `NatTrans.ext h` proves `α = β` from `h : ∀ j, α.app j = β.app j`.
 
 Useful: `rw [h]`, `funext x`, `h₁.trans h₂`, `h.symm`, and `show t`, which restates the goal as `t` if both compute to the same thing.
 -/
 import Cats.II.L2_1.Defs
 namespace Cats.II.L2_1.Exercises
-open Cats Cats.II.L2_1 Cats.I.L2_1
+open Cats Cats.I.L2_1 Cats.II.L1_2 Cats.II.L2_1
 
 universe u u₁ v₁ u₂ v₂
-
-/-! ### Two kinds of triangle -/
-
--- #region wall_moves
-/-- If a wall of the old cone commutes, so does the wall of the new one. -/
-theorem wall_moves {C : Type u₁} [Category.{u₁, v₁} C] {c' c x y : C}
-    (μx : c ⟶ x) (μy : c ⟶ y) (d : x ⟶ y) (f : c' ⟶ c) (wall : d ⊚ μx = μy) :
-    d ⊚ (μx ⊚ f) = μy ⊚ f := sorry
--- #endregion
 
 /-! ### The two functors -/
 

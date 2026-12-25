@@ -4,8 +4,9 @@ Lecture II 2.1: Limits, higher order functors. Definitions used by the exercises
 import Cats.Hom
 import Cats.Limits
 import Cats.I.L2_1.Defs
+import Cats.II.L1_2.Defs
 namespace Cats.II.L2_1
-open Cats
+open Cats Cats.I.L2_1 Cats.II.L1_2
 
 universe u u₁ v₁ u₂ v₂
 
@@ -87,8 +88,8 @@ def proj : Cone D Match :=
 
 theorem proj_isLimit : IsLimit proj where
   factor {c} μ := by
-    have wallA : ∀ x, livesIn (μ.app .i x) = μ.app .k x := congrFun (μ.naturality .a)
-    have wallB : ∀ x, isIn (μ.app .j x) = μ.app .k x := congrFun (μ.naturality .b)
+    have wallA : ∀ x, livesIn (μ.app .i x) = μ.app .k x := congrFun (triangle μ .a)
+    have wallB : ∀ x, isIn (μ.app .j x) = μ.app .k x := congrFun (triangle μ .b)
     refine ⟨fun x => ⟨(μ.app .i x, μ.app .j x), (wallA x).trans (wallB x).symm⟩, ?_⟩
     apply NatTrans.ext
     intro n
@@ -136,11 +137,12 @@ variable {J : Type u₁} [Category.{u₁, v₁} J] {C : Type u₂} [Category.{u�
 def toCone {D : Functor J C} {l : C} (π : Cone D l) (c : C) : (c ⟶ l) → Cone D c :=
   fun u => π.precomp u
 
-/-- For a limit cone, this function is one-to-one and hits every cone. -/
-theorem toCone_bijective {D : Functor J C} {l : C} {π : Cone D l} (lim : IsLimit π) (c : C) :
-    (∀ u u' : c ⟶ l, toCone π c u = toCone π c u' → u = u') ∧
-    (∀ μ : Cone D c, ∃ u, toCone π c u = μ) :=
-  ⟨lim.unique, lim.factor⟩
+/-- A cone is a limit cone exactly when, for every `c`, this function is injective and surjective. -/
+theorem isLimit_iff {J : Type} [Category.{0, v₁} J] {C : Type u} [Category.{u, 0} C]
+    {D : Functor J C} {l : C} (π : Cone D l) :
+    IsLimit π ↔ ∀ c : C, Injective (toCone π c) ∧ Surjective (toCone π c) :=
+  ⟨fun lim _ => ⟨lim.unique, lim.factor⟩,
+   fun h => ⟨fun {c} μ => (h c).2 μ, fun {c} f g => (h c).1 f g⟩⟩
 -- #endregion
 
 -- #region ofCone
@@ -175,7 +177,7 @@ end
 /-! ## Cones as a functor of the apex -/
 
 section
-variable {J : Type} [Category.{0, 0} J] {C : Type u} [Category.{u, 0} C]
+variable {J : Type} [Category.{0, v₁} J] {C : Type u} [Category.{u, 0} C]
 
 -- #region cone-functor
 /-- Cones over `D`, as a functor of the apex. An arrow acts by composing before every component. -/
@@ -186,12 +188,12 @@ def cones (D : Functor J C) : Functor (Op C) Type where
     funext μ
     apply NatTrans.ext
     intro j
-    exact Category.comp_id (Obj := C) (μ.app j)
+    exact Category.comp_id (Obj := C) (leg μ j)
   map_comp g f := by
     funext μ
     apply NatTrans.ext
     intro j
-    exact (Category.assoc (Obj := C) (μ.app j) f g).symm
+    exact (Category.assoc (Obj := C) (leg μ j) f g).symm
 -- #endregion
 
 -- #region op-functor

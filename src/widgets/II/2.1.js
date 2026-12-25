@@ -30,12 +30,12 @@ window.CatsLogic2_1 = (() => {
   const PLACE_NAMES = { J: 'the index category', C: 'the category C', F: 'the functor category [J, C]', K: 'the category of cones over D', S: 'the category Set' };
   // Per place: [role, highlighted ids, sentence]. "in" means: not visible, but it is an element of the marked object.
   const THINGS = {
-    'the index i': { J: ['object', ['i'], 'One of the three points of the pattern.'], C: ['points', ['Di'], 'D sends i to the object D i. The index itself is not here, only its image.'], F: ['none', [], 'Every functor and every transformation has an entry at i, but you cannot see it from outside.'] },
+    'the index i': { J: ['object', ['i'], 'One of the three points of the pattern.'], C: ['points', ['Di'], 'D sends i to the object D(i). The index itself is not here, only its image.'], F: ['none', [], 'Every functor and every transformation has an entry at i, but you cannot see it from outside.'] },
     'the diagram D': { J: ['none', [], 'D starts here. It is a functor on J, not something in J.'], C: ['pieces', ['Di', 'Dj', 'Dk', 'Da', 'Db'], 'A picture made of three objects and two arrows.'], F: ['object', ['D'], 'One point. The whole picture has shrunk to it.'], K: ['none', [], 'D is fixed for the whole category. It is in its name and not among its objects.'] },
     'the object c': { C: ['object', ['c'], 'A possible apex. In our example, the set of orders.'], F: ['none', [], 'c itself is not a functor. Its stand-in is Δc.'], K: ['none', [], 'An object here is a cone. Several of them can have the same apex c.'], S: ['none', [], 'c is no set in general. It only serves as a label: it tells you which hom-set to take.'] },
     'the functor Δc': { C: ['pieces', ['c'], 'A picture in which everything sits on the single point c, and every index arrow becomes the identity.'], F: ['object', ['dc'], 'One point, next to D.'] },
     'one cone μ with apex c': { C: ['pieces', ['ci', 'cj', 'ck'], 'Three arrows out of c, the legs. The walls between them commute.'], F: ['arrow', ['mu'], 'One arrow from Δc to D: a natural transformation.'], K: ['object', ['oc'], 'One point.'], S: ['element', ['Kc'], 'One element of the set Cones(c). From outside you see only the set.'] },
-    'one leg μᵢ': { C: ['arrow', ['ci'], 'One arrow, from c to D i.'], F: ['none', [], 'It is one component of the arrow μ. To see it, you must go down to C.'] },
+    'one leg μᵢ': { C: ['arrow', ['ci'], 'One arrow, from c to D(i).'], F: ['none', [], 'It is one component of the arrow μ. To see it, you must go down to C.'] },
     'the limit cone π': { C: ['pieces', ['L', 'Li', 'Lj', 'Lk'], 'The object lim D with its three projections.'], F: ['arrow', ['pi'], 'One arrow from Δ(lim D) to D.'], K: ['object', ['oL'], 'The terminal object: exactly one arrow comes in from every cone.'], S: ['none', [], 'It is an element of Cones(lim D), a set which is not drawn here.'] },
     'the arrow m from c to lim D': { C: ['arrow', ['m'], 'An arrow between two apexes, such that every leg of c is m followed by a projection.'], F: ['arrow', ['dm'], 'Δm, the transformation that has m at every index.'], K: ['arrow', ['om'], 'The only arrow from μ to π.'], S: ['element', ['Hc'], 'One element of the hom-set C(c, lim D).'] },
     'an arrow f from c′ to c': { C: ['arrow', ['f'], 'An ordinary arrow. In our example: which order a parcel belongs to.'], F: ['arrow', ['df'], 'Δf, the transformation that has f at every index.'], K: ['arrow', ['of'], 'An arrow from ν to μ, if the legs fit: νⱼ = μⱼ ∘ f. For given f and μ, exactly one ν fits.'], S: ['points', ['Kf', 'Hf'], 'Each of our two functors turns f into a function. Both functions go the other way, from c to c′.'] },
@@ -61,13 +61,13 @@ window.CatsLogic2_1 = (() => {
   // Nodes: id: [x, y, label]. Arrows: id: [from, to, label, bend, label position, anchor].
   const DRAW = {
     J: { size: [230, 120], title: 'J, the shape', nodes: { i: [35, 30, 'i'], j: [195, 30, 'j'], k: [115, 92, 'k'] }, arrows: { a: ['i', 'k', 'a'], b: ['j', 'k', 'b', 0, -1] } },
-    C: { size: [370, 260], title: 'C, where the limit is wanted', nodes: { cp: [30, 32, 'c′'], c: [130, 32, 'c'], L: [235, 118, 'lim D', 24], Di: [45, 205, 'D i'], Dj: [335, 205, 'D j'], Dk: [190, 230, 'D k'] },
-      arrows: { f: ['cp', 'c', 'f'], m: ['c', 'L', 'm', 0, -1], ci: ['c', 'Di', 'μᵢ', 0, -1], cj: ['c', 'Dj', 'μⱼ', 80], ck: ['c', 'Dk', 'μₖ', 0, -1], Li: ['L', 'Di', ''], Lj: ['L', 'Dj', ''], Lk: ['L', 'Dk', ''], Da: ['Di', 'Dk', 'D a', 0, -1], Db: ['Dj', 'Dk', 'D b'] } },
+    C: { size: [370, 260], title: 'C, where the limit is wanted', nodes: { cp: [30, 32, 'c′'], c: [130, 32, 'c'], L: [235, 118, 'lim D', 24], Di: [45, 205, 'D(i)'], Dj: [335, 205, 'D(j)'], Dk: [190, 230, 'D(k)'] },
+      arrows: { f: ['cp', 'c', 'f'], m: ['c', 'L', 'm', 0, -1], ci: ['c', 'Di', 'μᵢ', 0, -1], cj: ['c', 'Dj', 'μⱼ', 80], ck: ['c', 'Dk', 'μₖ', 0, -1], Li: ['L', 'Di', ''], Lj: ['L', 'Dj', ''], Lk: ['L', 'Dk', ''], Da: ['Di', 'Dk', 'D(a)', 0, -1], Db: ['Dj', 'Dk', 'D(b)'] } },
     F: { size: [300, 160], title: '[J, C], functors', nodes: { dcp: [35, 30, 'Δc′'], dc: [140, 30, 'Δc'], dL: [255, 30, 'Δ lim', 21], D: [140, 130, 'D'] },
       arrows: { df: ['dcp', 'dc', 'Δf'], dm: ['dc', 'dL', 'Δm'], nu: ['dcp', 'D', 'ν', 0, -1], mu: ['dc', 'D', 'μ', 22], mu2: ['dc', 'D', '', -22], pi: ['dL', 'D', 'π'] } },
     K: { size: [300, 80], title: 'Cone(D), cones', nodes: { ocp: [35, 45, 'ν'], oc: [145, 45, 'μ'], oL: [255, 45, 'π'] }, arrows: { of: ['ocp', 'oc', 'f'], om: ['oc', 'oL', 'm'] } },
     S: { size: [330, 160], title: 'Set, sets and functions', nodes: { Hc: [70, 30, 'C(c, lim D)', 44], Kc: [255, 30, 'Cones(c)', 38], Hcp: [70, 130, 'C(c′, lim D)', 46], Kcp: [255, 130, 'Cones(c′)', 40] },
-      arrows: { ac: ['Hc', 'Kc', '≅'], acp: ['Hcp', 'Kcp', '≅', 0, -1], Hf: ['Hc', 'Hcp', '– ∘ f', 0, -1], Kf: ['Kc', 'Kcp', '– ∘ f'] } },
+      arrows: { ac: ['Hc', 'Kc', '≅'], acp: ['Hcp', 'Kcp', '≅', 0, -1], Hf: ['Hc', 'Hcp', '– ∘ f', 0, -1], Kf: ['Kc', 'Kcp', '– · f'] } },
   };
   function picture(key, role, hot) {
     const { size: [w, h], nodes, arrows, title } = DRAW[key], half = n => n[3] ?? 17;
