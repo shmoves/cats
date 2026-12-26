@@ -79,20 +79,20 @@ window.CatsLogicII9_2 = (() => {
 
   /* ---- The map of part II ---- */
   const NODES = [
-    { id: 'lim', name: 'Limits', x: 0, y: 0, link: '1.2.html', where: 'II 1.2 to 3.1', text: 'The best cone over a pattern of objects: products, equalisers and pullbacks are one idea, and reversing the arrows gives colimits.' },
+    { id: 'lim', name: 'Limits', x: 0, y: 0, link: '1.2.html', where: 'II 1.2 to 3.1', text: 'The best cone over a pattern: terminal objects, products, equalisers and pullbacks are one idea, and reversing the arrows gives colimits.' },
     { id: 'rep', name: 'Representables', x: 1.05, y: 0, link: '4.1.html', where: 'II 4.1', text: 'A functor into sets is representable if its elements over x are, naturally, the arrows out of one fixed object.' },
     { id: 'yo', name: 'Yoneda', x: 2.1, y: 0, link: '4.2.html', where: 'II 4.2 and 5.1', text: 'A transformation out of a hom-functor is known from one element, its value at the identity. So an object is known, up to isomorphism, from its arrows.' },
-    { id: 'adj', name: 'Adjunctions', x: 0.68, y: 1, link: '5.2.html', where: 'II 5.2 to 6.2', text: 'Two functors in opposite directions, with arrows out of La matching arrows into Rb, naturally.' },
+    { id: 'adj', name: 'Adjunctions', x: 0.68, y: 1, link: '5.2.html', where: 'II 5.2 to 6.2', text: 'Two functors in opposite directions, such that the arrows Ld → c correspond, naturally, to the arrows d → Rc.' },
     { id: 'mon', name: 'Monads and comonads', x: 1.6, y: 1, link: '7.1.html', where: 'II 6.2, 7.1 and 7.2', text: 'The two round trips of an adjunction. A monad wraps and flattens, a comonad reads at a focus and duplicates.' },
     { id: 'alg', name: 'Algebras', x: 0, y: 2, link: '8.1.html', where: 'II 8.1 and 8.2', text: 'One arrow FA → A evaluates one layer. The initial algebra is a recursive type, and the arrow out of it is a fold. Turned round: coalgebras, machines that make a step.' },
     { id: 'lens', name: 'Lenses', x: 2.1, y: 2, link: '9.1.html', where: 'II 9.1 and 9.2', text: 'A part that can be read and replaced. The same thing is a coalgebra of the store comonad, and a function for all functors.' },
-    { id: 'three', name: 'Part III', x: 1.05, y: 3, link: '../index.html#III', where: 'the next course', text: 'Algebras of a monad, Lawvere theories, profunctors, ends and coends.' },
+    { id: 'three', name: 'Part III', x: 1.05, y: 3, link: '../index.html#III', where: 'the next course', text: 'String diagrams, algebras of a monad, Lawvere theories, profunctors, ends and coends.' },
   ];
   const EDGES = [
-    ['lim', 'rep', 'A limit of D is an object that represents the functor “cones over D with tip c” (II 2.1 and 2.2). It is the version with arrows into the object.'],
+    ['lim', 'rep', 'A limit of D is an object that represents the functor “cones over D with apex c” (II 2.1 and 2.2). It is the version with arrows into the object.'],
     ['rep', 'yo', 'A representation is a natural isomorphism out of a hom-functor. By the Yoneda lemma it is one element, the universal one (II 4.2).'],
-    ['lim', 'adj', 'Taking the limit is right adjoint to the diagonal functor, if all limits of the shape exist (II 6.1). And right adjoints preserve limits.'],
-    ['yo', 'adj', 'An adjoint is unique up to isomorphism, because two candidates have the same arrows (II 5.2).'],
+    ['lim', 'adj', 'If all diagrams of a shape have limits, taking the limit is right adjoint to c ↦ Δc, the constant diagram (II 6.1). And right adjoints preserve limits.'],
+    ['yo', 'adj', 'The right adjoint of L is unique up to isomorphism, because two candidates have the same arrows into them. For left adjoints, the arrows out agree (II 5.2).'],
     ['adj', 'mon', 'R after L is a monad (II 6.2), and L after R is a comonad (II 7.2).'],
     ['lim', 'alg', 'An initial algebra is an initial object, which is a colimit, in the category of algebras (II 8.1).'],
     ['adj', 'alg', 'Lists are the free monoid, a left adjoint (II 6.2), and each List E is an initial algebra (II 8.2). Two universal properties of one type.'],
@@ -101,7 +101,7 @@ window.CatsLogicII9_2 = (() => {
     ['yo', 'lens', 'The van Laarhoven form comes from the Yoneda lemma and the embedding, in a category of functors (this chapter).'],
     ['mon', 'three', 'Which algebras fit a monad? They form the largest adjunction that gives this monad.'],
     ['alg', 'three', 'Algebras of a monad are algebras of its functor that satisfy two laws.'],
-    ['lens', 'three', 'In this chapter we used the set of all transformations from a store to F. Such a set is a kind of limit, called an end.'],
+    ['lens', 'three', 'In this chapter we used the set of all transformations from a store to F. Such a set is an end, and an end is a kind of limit.'],
   ];
   const edgesOf = id => EDGES.filter(e => e[0] === id || e[1] === id).map(([a, b, text]) => ({ other: a === id ? b : a, text }));
 
@@ -163,7 +163,7 @@ window.CatsLogicII9_2 = (() => {
         { type: `(S → A) × (S → A → S)`, now: `Two functions. At ${x}: the part is <b>${c.a}</b>, and set is <b>${l.table(s)}</b>.`, how: 'The start.' },
         { type: `S → Store A S`, now: `One function. ${x} ↦ <b>(${l.table(s)}; ${c.a})</b>`, how: 'Two functions out of S are one function into a product (I 4.2). Way back: the two projections.' },
         { type: `Store S ⇒ Store A`, now: `One transformation θ. It takes <i>any</i> table u on wholes. Example: u is ${l.uName}. Then (u; ${x}) ↦ <b>(${l.uTable(s)}; ${c.a})</b>.`, how: 'Currying (II 6.1) and the Yoneda lemma (II 4.2), for the functor Store A. Way back: ask with the identity as table.' },
-        { type: `for every F: (Store A ⇒ F) → (Store S ⇒ F)`, now: `“Do θ first.” Take F = ${F.name} and the transformation β that belongs to the handler k = ${K}. With the same table u, β ∘ θ sends (u; ${x}) to <b>${F.show(c.withU)}</b>.`, how: 'The embedding with arrows out (II 5.1), for a category whose objects are functors. Way back: ask with F = Store A and the identity transformation.' },
+        { type: `for every F: (Store A ⇒ F) → (Store S ⇒ F)`, now: `“Do θ first.” Take F = ${F.name} and the transformation β that belongs to the handler k = ${K}. With the same table u as in form 3 (${l.uName}), β ∘ θ sends (u; ${x}) to <b>${F.show(c.withU)}</b>.`, how: 'The embedding with arrows out (II 5.1), for a category whose objects are functors. Way back: ask with F = Store A and the identity transformation.' },
         { type: `for every F: (A → F A) → (S → F S)`, now: `The van Laarhoven form. With k = ${K}: k(${c.a}) = ${F.show(c.ka)}, and the result at ${x} is <b>${F.show(c.lifted)}</b>.`, how: 'Currying and the Yoneda lemma again, twice: once for the wholes and once for the parts, and for every F.' },
       ];
       const t = STEPS[step];

@@ -211,7 +211,7 @@ ${ok ? `<p><b>Lawful. So the six lamps form a grid</b>, with the focus as the co
       if (!n) {
         const empty = F.findIndex(x => !x.length), big = F.reduce((m, x, a) => (x.length > F[m].length ? a : m), 0), small = F.reduce((m, x, a) => (x.length < F[m].length ? a : m), 0);
         body = empty >= 0
-          ? `<p aria-live="polite">${verdict(false, `<b>No lawful <code>set</code> exists.</b> Nothing reads as ${A[empty]}. But PutGet demands that <code>set 0 ${A[empty]}</code> is something that reads as ${A[empty]}.`)} (If you want only the values that occur, choose a smaller number of values.)</p>`
+          ? `<p aria-live="polite">${verdict(false, `<b>No lawful <code>set</code> exists.</b> Nothing reads as ${A[empty]}. But PutGet demands that <code>set 0 ${A[empty]}</code> is something that reads as ${A[empty]}.`)} The type of the focus may contain only values that really occur.</p>`
           : `<p aria-live="polite">${verdict(false, `<b>No lawful <code>set</code> exists.</b> Take the ${F[big].length} numbers that read as ${A[big]}, and set each of them to ${A[small]}. Only ${F[small].length === 1 ? 'one number reads' : `${F[small].length} numbers read`} as ${A[small]}, so two of the ${F[big].length} become the same. Set back to ${A[big]}, they would have to become different again.`)}</p>`;
       } else {
         const g = L.grid(f, k, i), t = L.gridSet(g, from, to);
