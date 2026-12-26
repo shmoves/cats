@@ -123,7 +123,7 @@ ${algebraBar(alg)}
 <div aria-live="polite"><p>${say}</p>
 <ul class="checks"><li>Build first: with u = ${value(L.VALUES[alg].u)} and v = ${value(L.VALUES[alg].v)}, the tree on the right has the value <b>${value(r.late)}</b>.</li>
 <li>Evaluate the parts first: ${parts}. With these values, the tree on the left has the value <b>${value(r.early)}</b>.</li>
-<li>${verdict(r.late === r.early, 'Both ways agree.')}${L.ALGEBRAS[alg].monoid ? '' : ' Subtraction obeys no monoid law, and still they agree. This equation is not about the laws of the operation.'}</li></ul></div>`;
+<li>${verdict(r.late === r.early, 'Both ways agree.')}${L.ALGEBRAS[alg].monoid ? '' : ' Subtraction is not associative, and still they agree. This equation does not depend on the laws of the operation.'}</li></ul></div>`;
     }, d => { if (d.act?.startsWith('alg:')) alg = d.act.slice(4); else return false; });
     root.addEventListener('change', ev => { const n = ev.target.dataset.s; if (n === 't') k = +ev.target.value; else s[n] = +ev.target.value; draw(); root.querySelector(`[data-s=${n}]`)?.focus(); });
   });
