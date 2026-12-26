@@ -3,7 +3,7 @@ Lecture II 5.1: SOLUTIONS.
 -/
 import Cats.II.L5_1.Defs
 namespace Cats.II.L5_1.Solutions
-open Cats Cats.II.L5_1 Cats.I.L2_1
+open Cats Cats.II.L5_1 Cats.I.L2_1 Cats.II.L4_2
 
 universe u
 variable {C : Type u} [Category.{u, 0} C]
@@ -13,29 +13,29 @@ variable {C : Type u} [Category.{u, 0} C]
 -- #region yo_faithful
 /-- The embedding never merges two arrows. -/
 theorem yo_faithful {a b : C} (f g : a ⟶ b) (h : (yo C).map f = (yo C).map g) : f = g := by
-  have at_id : f ⊚ 𝟙 a = g ⊚ 𝟙 a := congrFun (congrArg (fun φ => φ.app ⟨a⟩) h) (𝟙 a)
+  have at_id : f ⊚ 𝟙 a = g ⊚ 𝟙 a := congrFun (congrArg (fun α => α.app ⟨a⟩) h) (𝟙 a)
   rw [Category.comp_id, Category.comp_id] at at_id
   exact at_id
 -- #endregion
 
 -- #region yo_full
 /-- Every natural transformation between hom-functors comes from an arrow. -/
-theorem yo_full {a b : C} (φ : NatTrans (homTo a) (homTo b)) :
-    ∃ f : a ⟶ b, (yo C).map f = φ := by
-  refine ⟨φ.app ⟨a⟩ (𝟙 a), ?_⟩
+theorem yo_full {a b : C} (α : NatTrans (homTo a) (homTo b)) :
+    ∃ f : a ⟶ b, (yo C).map f = α := by
+  refine ⟨phiTo α, ?_⟩
   apply NatTrans.ext
   intro x
   funext h
-  exact (is_composition φ h).symm
+  exact (is_composition α h).symm
 -- #endregion
 
 -- #region coyo_full
 /-- The other embedding is full too. Look at the ends of `f`. -/
-theorem coyo_full {a b : C} (φ : NatTrans (homFrom a) (homFrom b)) :
-    ∃ f : b ⟶ a, ∀ (x : C) (h : a ⟶ x), φ.app x h = h ⊚ f := by
-  refine ⟨φ.app a (𝟙 a), ?_⟩
+theorem coyo_full {a b : C} (α : NatTrans (homFrom a) (homFrom b)) :
+    ∃ f : b ⟶ a, ∀ (x : C) (h : a ⟶ x), α.app x h = h ⊚ f := by
+  refine ⟨α.app a (𝟙 a), ?_⟩
   intro x h
-  have sq : h ⊚ φ.app a (𝟙 a) = φ.app x (h ⊚ 𝟙 a) := congrFun (φ.naturality h) (𝟙 a)
+  have sq : h ⊚ α.app a (𝟙 a) = α.app x (h ⊚ 𝟙 a) := congrFun (α.naturality h) (𝟙 a)
   rw [Category.comp_id] at sq
   exact sq.symm
 -- #endregion
@@ -85,11 +85,11 @@ theorem gcd_assoc (a b c : Nat) : Nat.gcd (Nat.gcd a b) c = Nat.gcd a (Nat.gcd b
 /-- A function on a monoid that commutes with multiplication on the right is multiplication on
     the left, by its value at `one`. -/
 theorem cayley {M : Type} (mul : M → M → M) (one : M) (one_mul : ∀ x, mul one x = x)
-    (φ : M → M) (natural : ∀ h k, φ (mul h k) = mul (φ h) k) :
-    ∀ h, φ h = mul (φ one) h := by
+    (α : M → M) (natural : ∀ h k, α (mul h k) = mul (α h) k) :
+    ∀ h, α h = mul (α one) h := by
   intro h
-  calc φ h = φ (mul one h)    := by rw [one_mul]
-    _ = mul (φ one) h         := natural one h
+  calc α h = α (mul one h)    := by rw [one_mul]
+    _ = mul (α one) h         := natural one h
 -- #endregion
 
 -- #region dlist_laws
@@ -117,18 +117,13 @@ theorem fromY_toY {A B : Type} (poly : {X : Type} → (A → X) → (B → X))
 /-! ### The lemma is natural -/
 
 -- #region lemma_natural
-/-- Natural in `F`: apply `Φ` before or after reading off. -/
-theorem natural_in_F {a : C} {F G : Functor C Type} (Φ : NatTrans F G)
-    (φ : NatTrans (homFrom a) F) : element (Φ.vcomp φ) = Φ.app a (element φ) := rfl
-
-/-- Natural in `a`: move along `f` before or after reading off. -/
-theorem natural_in_a {a b : C} {F : Functor C Type} (f : a ⟶ b)
-    (φ : NatTrans (homFrom a) F) :
-    element (φ.vcomp ((coyo C).map (A := ⟨b⟩) (B := ⟨a⟩) f)) = F.map f (element φ) := by
-  have sq := congrFun (φ.naturality f) (𝟙 a)
-  calc φ.app b (𝟙 b ⊚ f)
-      = φ.app b (f ⊚ 𝟙 a)        := by rw [Category.id_comp, Category.comp_id]
-    _ = F.map f (φ.app a (𝟙 a))  := sq.symm
+/-- Change the functor along `Φ` and the object along `f`, both at once. -/
+theorem natural_in_both {a b : C} {F G : Functor C Type} (Φ : NatTrans F G) (f : a ⟶ b)
+    (α : NatTrans (homFrom a) F) :
+    phi ((Φ.vcomp α).vcomp ((coyo C).map (A := ⟨b⟩) (B := ⟨a⟩) f)) = G.map f (Φ.app a (phi α)) := by
+  calc Φ.app b (α.app b (𝟙 b ⊚ f))
+      = Φ.app b (α.app b (f ⊚ 𝟙 a))    := by rw [Category.id_comp, Category.comp_id]
+    _ = G.map f (Φ.app a (α.app a (𝟙 a))) := (congrFun ((Φ.vcomp α).naturality f) (𝟙 a)).symm
 -- #endregion
 
 end Cats.II.L5_1.Solutions

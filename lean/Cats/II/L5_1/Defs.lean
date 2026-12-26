@@ -4,8 +4,9 @@ Lecture II 5.1: Yoneda embedding. Definitions used by the exercises.
 import Cats.Hom
 import Cats.NatTrans
 import Cats.I.L2_1.Defs
+import Cats.II.L4_2.Defs
 namespace Cats.II.L5_1
-open Cats Cats.I.L2_1
+open Cats Cats.I.L2_1 Cats.II.L4_2
 
 universe u
 
@@ -52,43 +53,27 @@ end
 
 variable {C : Type u} [Category.{u, 0} C]
 
-/-! ## The lemma, as it is needed here -/
-
--- #region lemma-reminder
-/-- The heart of the lemma: `φ` is fixed by the one element `φ_a(id_a)`. -/
-theorem determined {a : C} {F : Functor (Op C) Type} (φ : NatTrans (homTo a) F)
-    {x : C} (h : x ⟶ a) :
-    φ.app ⟨x⟩ h = F.map (A := ⟨a⟩) (B := ⟨x⟩) h (φ.app ⟨a⟩ (𝟙 a)) := by
-  have sq := congrFun (φ.naturality (A := ⟨a⟩) (B := ⟨x⟩) h) (𝟙 a)
-  calc φ.app ⟨x⟩ h
-      = φ.app ⟨x⟩ (𝟙 a ⊚ h) := by rw [Category.id_comp]
-    _ = F.map (A := ⟨a⟩) (B := ⟨x⟩) h (φ.app ⟨a⟩ (𝟙 a)) := sq.symm
--- #endregion
-
--- #region element
-/-- What the lemma reads off: the element that `φ` makes of the identity. -/
-def element {a : C} {F : Functor C Type} (φ : NatTrans (homFrom a) F) : F.obj a :=
-  φ.app a (𝟙 a)
--- #endregion
+/-! ## The lemma for hom-functors -/
 
 -- #region representable-case
-/-- The same for `F = C(-, b)`. There "`F` on `h`" is "compose with `h`", so `φ` is `f ⊚ -`. -/
-theorem is_composition {a b : C} (φ : NatTrans (homTo a) (homTo b)) {x : C} (h : x ⟶ a) :
-    φ.app ⟨x⟩ h = (φ.app ⟨a⟩ (𝟙 a) : a ⟶ b) ⊚ h :=
-  determined φ h
+/-- The lemma for `F = C(-, b)`. There "`F` on `h`" is "compose with `h` before", so `α` is `f ⊚ -`. -/
+theorem is_composition {a b : C} (α : NatTrans (homTo a) (homTo b)) {x : C} (h : x ⟶ a) :
+    α.app ⟨x⟩ h = (phiTo α : a ⟶ b) ⊚ h :=
+  -- `α` is the transformation that belongs to its own element. Look at both sides at `x` and `h`.
+  (congrFun (congrArg (fun γ => γ.app ⟨x⟩) (psiTo_phiTo α)) h).symm
 -- #endregion
 
 -- #region compare
 /-- If `C(-, a)` and `C(-, b)` are isomorphic functors, then `a` and `b` are isomorphic objects.
-    The arrow is what `φ` makes of the identity. -/
-theorem iso_of_natural {a b : C} (φ : NatTrans (homTo a) (homTo b))
-    (ψ : NatTrans (homTo b) (homTo a))
-    (back : ∀ x h, ψ.app x (φ.app x h) = h) (forth : ∀ x k, φ.app x (ψ.app x k) = k) :
-    IsIso (φ.app ⟨a⟩ (𝟙 a) : a ⟶ b) := by
-  refine ⟨ψ.app ⟨b⟩ (𝟙 b), ?_, ?_⟩
-  · -- `g ⊚ f` is `ψ` applied to `f`, and `f` is `φ` applied to the identity
-    exact (is_composition ψ (φ.app ⟨a⟩ (𝟙 a))).symm.trans (back ⟨a⟩ (𝟙 a))
-  · exact (is_composition φ (ψ.app ⟨b⟩ (𝟙 b))).symm.trans (forth ⟨b⟩ (𝟙 b))
+    The arrow is the element that belongs to `α`: what `α` makes of the identity. -/
+theorem iso_of_natural {a b : C} (α : NatTrans (homTo a) (homTo b))
+    (β : NatTrans (homTo b) (homTo a))
+    (back : ∀ x h, β.app x (α.app x h) = h) (forth : ∀ x k, α.app x (β.app x k) = k) :
+    IsIso (phiTo α : a ⟶ b) := by
+  refine ⟨phiTo β, ?_, ?_⟩
+  · -- `g ⊚ f` is `β` applied to `f`, and `f` is `α` applied to the identity
+    exact (is_composition β (phiTo α)).symm.trans (back ⟨a⟩ (𝟙 a))
+  · exact (is_composition α (phiTo β)).symm.trans (forth ⟨b⟩ (𝟙 b))
 -- #endregion
 
 /-! ## Products again, in one line -/

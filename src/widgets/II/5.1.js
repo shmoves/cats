@@ -99,20 +99,20 @@ window.CatsLogic5_1 = (() => {
         const bad = L.failures(c, dir, a, phi), id = `id${a}`, f = phi[id], eq = dir === 'in' ? h => `${show(f)} ∘ ${show(h)}` : h => `${show(h)} ∘ ${show(f)}`, bij = L.bijective(c, dir, a, b, phi);
         if (bad.length) {
           const q = bad[0], comp = (h, k) => (dir === 'in' ? `${show(h)} ∘ ${show(k)}` : `${show(k)} ∘ ${show(h)}`);
-          out = `<li>${verdict(false, `<b>Not natural.</b> Take ${show(q.h)} and compose it with ${show(q.k)}. First compose, then φ: ${comp(q.h, q.k)} = ${show(q.moved)}, which φ sends to ${show(q.first)}. First φ, then compose: φ gives ${show(q.image)}, and ${comp(q.image, q.k)} = ${show(q.last)}.${bad.length > 1 ? ` (${bad.length} such checks fail.)` : ''}`)}</li>
-<li>So this family is not in the functor category, and no arrow ${way} stands behind it. <b>Repair it</b> keeps what φ does to ${show(id)} and lets the lemma fill in the rest.</li>${bij ? '<li>Every component is one-to-one and onto. That is not enough.</li>' : ''}`;
-        } else out = `<li>${verdict(true, `<b>Natural.</b> φ sends ${show(id)} to ${show(f)}. So φ must be “compose with ${show(f)}”, and it is: ${slots.map(s => `${eq(s.h)} = ${show(phi[s.h])}`).join(', ')}.`)}</li>
-<li>The arrow behind φ is ${show(f)} : ${way}. ${a === b ? '' : dir === 'in' ? 'It points the same way as φ.' : 'It points the opposite way to φ.'}</li>
-<li>${bij ? verdict(true, `Every component is one-to-one and onto, so φ is a natural isomorphism${a === b ? '' : `, and ${a} ≅ ${b}`}. The arrow ${show(f)} is an isomorphism.`) : `Some component is not one-to-one or not onto, so φ is not an isomorphism, and neither is ${show(f)}.`}</li>`;
+          out = `<li>${verdict(false, `<b>Not natural.</b> Take ${show(q.h)} and compose it with ${show(q.k)}. First compose, then α: ${comp(q.h, q.k)} = ${show(q.moved)}, which α sends to ${show(q.first)}. First α, then compose: α gives ${show(q.image)}, and ${comp(q.image, q.k)} = ${show(q.last)}.${bad.length > 1 ? ` (${bad.length} such checks fail.)` : ''}`)}</li>
+<li>So this family is not in the functor category, and no arrow ${way} stands behind it. <b>Repair it</b> keeps what α does to ${show(id)} and lets the lemma fill in the rest.</li>${bij ? '<li>Every component is one-to-one and onto. That is not enough.</li>' : ''}`;
+        } else out = `<li>${verdict(true, `<b>Natural.</b> α sends ${show(id)} to ${show(f)}. So α must be “compose with ${show(f)}”, and it is: ${slots.map(s => `${eq(s.h)} = ${show(phi[s.h])}`).join(', ')}.`)}</li>
+<li>The arrow behind α is ${show(f)} : ${way}. ${a === b ? '' : dir === 'in' ? 'It points the same way as α.' : 'It points the opposite way to α.'}</li>
+<li>${bij ? verdict(true, `Every component is one-to-one and onto, so α is a natural isomorphism${a === b ? '' : `, and ${a} ≅ ${b}`}. The arrow ${show(f)} is an isomorphism.`) : `Some component is not one-to-one or not onto, so α is not an isomorphism, and neither is ${show(f)}.`}</li>`;
       }
       const k = count ? L.census(c, dir, a, b) : null;
       return `<h4>Every family, and those that come from an arrow</h4>
-<p>φ gives, for each object x, a function between two hom-sets. Click a cell to change it.</p>
+<p>α gives, for each object x, a function between two hom-sets. Click a cell to change it.</p>
 <div class="bar"><b>Category:</b> ${L.CATS.map((q, i) => button(q.name, i === n, `data-act="load:${i}"`)).join('')}</div>
 <p>${c.note.replace(/\b(id|z)([ABXVE])\b/g, '$1<sub>$2</sub>')}</p>
 <div class="bar"><b>Compare:</b> ${button('arrows in, C(–, a)', dir === 'in', 'data-act="dir:in"')}${button('arrows out, C(a, –)', dir === 'out', 'data-act="dir:out"')}</div>
 <div class="bar"><b>a:</b> ${c.objects.map(o => button(o, o === a, `data-act="a:${o}" aria-label="a is ${o}"`)).join('')} <b>b:</b> ${c.objects.map(o => button(o, o === b, `data-act="b:${o}" aria-label="b is ${o}"`)).join('')}</div>
-<p><b>φ : ${F(a)} ⇒ ${F(b)}</b></p>
+<p><b>α : ${F(a)} ⇒ ${F(b)}</b></p>
 <div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr))">${c.objects.map(at).join('')}</div>
 <div class="bar">${none ? '' : button('Repair it', null, 'data-act="repair"')}${arrows.map(f => button(`Use ${plain(f)}`, null, `data-act="use:${f}"`)).join('')}${button(count ? 'Hide the count' : 'Count them all', null, 'data-act="count"')}</div>
 <ul class="checks" aria-live="polite">${out}${k ? `<li><b>${k.all} famil${k.all === 1 ? 'y' : 'ies'}, ${k.natural} of them natural. Arrows ${way}: ${k.arrows}.</b> The last two numbers always agree. ${k.bij} famil${k.bij === 1 ? 'y is' : 'ies are'} one-to-one and onto everywhere, and ${k.iso} of those ${k.iso === 1 ? 'is' : 'are'} natural.</li>` : ''}</ul>`;
