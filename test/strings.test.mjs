@@ -29,3 +29,8 @@ test('strings never cross or touch', () => {
   assert.ok(xs[1] - xs[0] >= 57.9 && xs[2] - xs[1] >= 57.9);
 });
 test('unknown lines are refused', () => assert.throws(() => render('start T\n[μ: T'), /cannot read/));
+test('a long name on the last string stays inside the picture', () => {
+  const svg = render('start F\n[flatten: F -> G]');
+  const width = +svg.match(/viewBox="0 0 ([\d.]+)/)[1], x = +svg.match(/class="dot" x="([\d.]+)"/)[1];
+  assert.ok(x + 4.5 * 'flatten'.length <= width);
+});

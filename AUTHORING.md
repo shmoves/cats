@@ -62,6 +62,7 @@ caption Pulling the string straight.
 - Read from right to left (functors) and from the bottom up (transformations). `start` names the strings at the bottom, from left to right as in the formula. Every further line is one layer: a name lets that string pass, and `[name: strings in -> strings out]` is a dot.
 - `functor` lines colour the regions. If one functor is declared, declare all of them.
 - `= reason` starts another picture that equals the one before. `cuts` marks the levels with dashed lines. The string `1` is the identity functor, drawn dotted.
+- Keep names short. A name to the left of another string has room for about five letters; on the last string there is room for more.
 - The build fails if strings do not fit, functors cannot be composed, or the two sides of `=` have different ends. It does not check that the equation is true.
 - Widgets get the same picture from `window.CatsStrings.render(text)`, an SVG as text. It throws an `Error` whose message says what does not fit. In a test, load `src/strings.js` before the widget file.
 

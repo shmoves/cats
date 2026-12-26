@@ -11,6 +11,7 @@
    Other lines: "cuts" draws the levels; the string 1 is the identity functor and is drawn dotted. */
 (function () {
   const U = 58, H = 66, M = 40;
+  const wide = name => 9 * [...name].length; // about the width of a label
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   function parse(src) {
@@ -98,7 +99,9 @@
 
   function panel(p, spec, height, names) {
     const t = trace(p, spec.functors); place(t);
-    const n = p.layers.length, W = t.width * U + 2 * M, top = height * H, pad = (height - n) * H / 2;
+    // Labels to the right of the last string may need a wider margin.
+    const over = [...t.dots.filter(d => d.in.length === 1 || d.out.length === 1).map(d => d.x * U + 14 + wide(d.name)), ...t.wires.filter(w => w.from && w.to).map(w => w.x * U + 12 + wide(w.name))];
+    const n = p.layers.length, W = Math.max(t.width * U + 2 * M, ...over.map(v => v + M + 8)), top = height * H, pad = (height - n) * H / 2;
     // Height 0 is the bottom. The dot of layer i sits at (i + 1/2) H.
     const X = x => M + x * U, Y = y => 22 + top - y, dotY = i => pad + (i + 0.5) * H, h = H / 2;
     const at = (w, y) => {
@@ -122,13 +125,13 @@
       if (w.name === '1') continue;
       if (!w.from) labels += `<text x="${f(X(w.x))}" y="${f(Y(0) + 17)}">${esc(w.name)}</text>`;
       if (!w.to) labels += `<text x="${f(X(w.x))}" y="${f(Y(top) - 7)}">${esc(w.name)}</text>`;
-      if (w.from && w.to) labels += `<text class="mid" x="${f(X(w.x) + 11)}" y="${f(Y((a + b) / 2) + (spec.cuts ? -6 : 5))}">${esc(w.name)}</text>`;
+      if (w.from && w.to) labels += `<text class="mid" x="${f(X(w.x) + 7 + wide(w.name) / 2)}" y="${f(Y((a + b) / 2) + (spec.cuts ? -6 : 5))}">${esc(w.name)}</text>`;
     }
     if (spec.cuts) for (let i = 1; i < n; i++) cuts += `<line class="cut" x1="4" x2="${f(W - 4)}" y1="${f(Y(pad + i * H))}" y2="${f(Y(pad + i * H))}"/>`;
     for (const d of t.dots) {
-      // The name goes beside the dot; for a cup or a cap, above it.
-      const cup = !d.in.length && d.out.length > 1, cap = !d.out.length && d.in.length > 1, y = Y(dotY(d.level));
-      labels += `<circle cx="${f(X(d.x))}" cy="${f(y)}" r="5"/><text class="dot" x="${f(X(d.x) + (cup || cap ? 0 : 10 + 4 * d.name.length))}" y="${f(cup || cap ? y - 10 : y - 6)}">${esc(d.name)}</text>`;
+      // The name goes beside the dot, on the side where fewer strings are; for a cup or a cap, above it.
+      const cup = !d.in.length && d.out.length > 1, cap = !d.out.length && d.in.length > 1, y = Y(dotY(d.level)), fork = d.out.length > 1 && d.in.length === 1;
+      labels += `<circle cx="${f(X(d.x))}" cy="${f(y)}" r="5"/><text class="dot" x="${f(X(d.x) + (cup || cap ? 0 : 9 + wide(d.name) / 2))}" y="${f(cup || cap ? y - 10 : fork ? y + 17 : y - 6)}">${esc(d.name)}</text>`;
     }
     if (t.regions) t.regions[0].forEach((name, k) => {
       const ws = t.levels[0], l = k ? X(ws[k - 1].x) : 0, r = k < ws.length ? X(ws[k].x) : W;
