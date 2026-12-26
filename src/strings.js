@@ -102,7 +102,7 @@
     const over = [...t.dots.filter(d => d.in.length === 1 || d.out.length === 1).map(d => d.x * U + 14 + wide(d.name)), ...t.wires.filter(w => w.from && w.to).map(w => w.x * U + 12 + wide(w.name))];
     const n = p.layers.length, W = Math.max(t.width * U + 2 * M, ...over.map(v => v + M + 8)), top = height * H, pad = (height - n) * H / 2;
     // Height 0 is the bottom. The dot of layer i sits at (i + 1/2) H.
-    const X = x => M + x * U, Y = y => 22 + top - y, dotY = i => pad + (i + 0.5) * H, h = H / 2;
+    const X = x => M + x * U, Y = y => 27 + top - y, dotY = i => pad + (i + 0.5) * H, h = H / 2;
     const at = (w, y) => {
       const bend = (d, dist) => dist < h ? (1 - Math.sqrt(Math.max(0, dist) / h)) ** 2 * (d.x - w.x) : 0;
       return X(w.x + (w.from ? bend(w.from, y - dotY(w.from.level)) : 0) + (w.to ? bend(w.to, dotY(w.to.level) - y) : 0));
@@ -151,10 +151,10 @@
     ps.forEach((q, i) => { if (i && q.ends.join('|') !== ps[0].ends.join('|')) throw new Error(`String diagram: the two sides of "=" have different ends: ${ps[0].ends.join(' to ')} and ${q.ends.join(' to ')}`); });
     let x = 0, body = '';
     ps.forEach((q, i) => {
-      if (i) { const why = spec.panels[i].sign.trim(), w = Math.max(46, why.length * 7.4 + 16); body += `<text class="eq" x="${(x + w / 2).toFixed(1)}" y="${(22 + height * H / 2 + 7).toFixed(1)}">=</text>${why ? `<text class="why" x="${(x + w / 2).toFixed(1)}" y="${(22 + height * H / 2 + 25).toFixed(1)}">${esc(why)}</text>` : ''}`; x += w; }
+      if (i) { const why = spec.panels[i].sign.trim(), w = Math.max(46, why.length * 7.4 + 16); body += `<text class="eq" x="${(x + w / 2).toFixed(1)}" y="${(27 + height * H / 2 + 7).toFixed(1)}">=</text>${why ? `<text class="why" x="${(x + w / 2).toFixed(1)}" y="${(27 + height * H / 2 + 25).toFixed(1)}">${esc(why)}</text>` : ''}`; x += w; }
       body += `<g transform="translate(${x.toFixed(1)} 0)">${q.svg}</g>`; x += q.W;
     });
-    const h = height * H + 46, alt = ps.map(q => q.alt).join('. This equals: ');
+    const h = height * H + 54, alt = ps.map(q => q.alt).join('. This equals: ');
     return `<svg class="strings" viewBox="0 0 ${x.toFixed(1)} ${h}" style="max-width:${(x * 1.15).toFixed(0)}px" role="img" aria-label="String diagram, from the bottom up: ${esc(alt)}">${body}</svg>`;
   }
 
