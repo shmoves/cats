@@ -84,6 +84,9 @@ def factorIn {S : Type} {P : Prof C} (p : S × Coend P) : Coend (both (constProf
 
 theorem factor_in_out {S : Type} {P : Prof C} (q : Coend (both (constProf C S) P)) :
     factorIn (factorOut q) = q := sorry
+
+theorem factor_out_in {S : Type} {P : Prof C} (p : S × Coend P) :
+    factorOut (factorIn p) = p := sorry
 -- #endregion
 
 section

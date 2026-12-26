@@ -78,6 +78,10 @@ def factorIn {S : Type} {P : Prof C} (p : S × Coend P) : Coend (both (constProf
 theorem factor_in_out {S : Type} {P : Prof C} (q : Coend (both (constProf C S) P)) :
     factorIn (factorOut q) = q :=
   Coend.ind (M := fun q => factorIn (factorOut q) = q) (fun _ _ => rfl) q
+
+theorem factor_out_in {S : Type} {P : Prof C} (p : S × Coend P) :
+    factorOut (factorIn p) = p := 
+  Coend.ind (M := fun q => factorOut (factorIn (p.1, q)) = (p.1, q)) (fun _ _ => rfl) p.2
 -- #endregion
 
 section
