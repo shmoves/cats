@@ -21,6 +21,7 @@ a { color: var(--cat); text-underline-offset: .15em; }
 button, select, .top, .toc, .tags, .box-label, .hint summary, .rate, .widget, figcaption, table { font-family: var(--sans); }
 button, select { font-size: .88rem; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: .35rem .7rem; cursor: pointer; }
 button:hover { border-color: var(--soft); }
+button:disabled { opacity: .45; cursor: default; border-color: var(--line); }
 button[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .top { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; padding: .5rem 1.2rem; background: var(--bg); border-bottom: 1px solid var(--line); font-size: .95rem; }
 .top > a { font-weight: 700; color: var(--ink); text-decoration: none; }
