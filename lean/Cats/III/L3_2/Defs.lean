@@ -2,10 +2,12 @@
 Lecture III 3.2: Monad algebras. Definitions used by the chapter and the exercises.
 Whiskering and sliding are in `Cats/Horizontal.lean`, `Algebra` is in `Cats/Algebra.lean`,
 `IsAlgebra` (the two laws) is in `Cats/II/L9_2`, `monadOf` is in `Cats/II/L6_2`,
+the two snakes and the multiplication `mult` of a strip are in `Cats/III/L3_1`,
 pointed types and `optionAdj` are in `Cats/II/L5_2`, partial functions are in `Cats/I/L4_1`.
 -/
 import Cats.Horizontal
 import Cats.MonadAlgebra
+import Cats.III.L3_1.Defs
 import Cats.II.L6_2.Defs
 import Cats.I.L4_1.Defs
 namespace Cats.III.L3_2
@@ -15,6 +17,7 @@ open Cats.I.L4_1 (Partial)
 open Cats.II.L5_2 (Pointed addDefault dropDefault optionAdj eta eps eps_natural triangle_L triangle_R)
 open Cats.II.L6_2 (monadOf)
 open Cats.II.L9_2 (IsAlgebra listM)
+open Cats.III.L3_1 (snake_L snake_R mult)
 
 universe u₁ v₁ u₂ v₂
 
@@ -31,24 +34,6 @@ theorem left_vcomp {X Y Z : Functor C D} (G : Functor D C) (β : NatTrans Y Z) (
 -- #endregion
 
 variable {L : Functor C D} {R : Functor D C} (adj : Adjunction L R)
-
--- #region strip
-/-- One string `T` is the strip `R L`. Its multiplication is `R ⋆ ε ⋆ L`. -/
-def mult : NatTrans ((R.comp L).comp (R.comp L)) (R.comp L) :=
-  whiskerLeft R (whiskerRight adj.counit L)
-
-example (a : C) : (mult adj).app a = (monadOf adj).μ.app a := rfl     -- the μ of II 6.2
--- #endregion
-
--- #region snakes
-/-- The two snakes, as equations between natural transformations. -/
-theorem snake_L :
-    (whiskerRight adj.counit L).vcomp (whiskerLeft L adj.unit) = NatTrans.id L :=
-  NatTrans.ext adj.triangle_left
-theorem snake_R :
-    (whiskerLeft R adj.counit).vcomp (whiskerRight adj.unit R) = NatTrans.id R :=
-  NatTrans.ext adj.triangle_right
--- #endregion
 
 -- #region unit-inside
 /-- `μ · (T ⋆ η) = id`: the snake of `L`, with a string `R` standing on its left. -/
