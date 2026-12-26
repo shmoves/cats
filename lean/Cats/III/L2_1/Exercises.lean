@@ -69,6 +69,22 @@ theorem different_meanings : flatThenFirst.meaning ≠ firstThenFlat.meaning := 
   sorry
 -- #endregion
 
+/-! ### One drawing, several expressions -/
+
+-- #region one_drawing
+/-- The right dot in the lower layer. -/
+theorem right_dot_first {F F' G G' : Functor Type Type} (β : NatTrans G G') (α : NatTrans F F') :
+    (Pic.above (.beside (.dot β) (.strings F')) (.beside (.strings G) (.dot α))).meaning
+      = (Pic.beside (.dot β) (.dot α)).meaning := by
+  sorry
+
+/-- The left dot in the lower layer. -/
+theorem left_dot_first {F F' G G' : Functor Type Type} (β : NatTrans G G') (α : NatTrans F F') :
+    (Pic.above (.beside (.strings G') (.dot α)) (.beside (.dot β) (.strings F))).meaning
+      = (Pic.beside (.dot β) (.dot α)).meaning := by
+  sorry
+-- #endregion
+
 /-! ### Crossing -/
 
 -- #region crossing

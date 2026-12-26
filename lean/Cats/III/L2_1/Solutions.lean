@@ -54,6 +54,27 @@ theorem different_meanings : flatThenFirst.meaning ≠ firstThenFlat.meaning := 
   exact absurd h' (by decide : ¬ some 7 = (none : Option Nat))
 -- #endregion
 
+/-! ### One drawing, several expressions -/
+
+-- #region one_drawing
+/-- The right dot in the lower layer. -/
+theorem right_dot_first {F F' G G' : Functor Type Type} (β : NatTrans G G') (α : NatTrans F F') :
+    (Pic.above (.beside (.dot β) (.strings F')) (.beside (.strings G) (.dot α))).meaning
+      = (Pic.beside (.dot β) (.dot α)).meaning := by
+  refine NatTrans.ext fun a => ?_
+  show (β.app (F'.obj a) ⊚ G.map (𝟙 _)) ⊚ (𝟙 _ ⊚ G.map (α.app a)) = β.app (F'.obj a) ⊚ G.map (α.app a)
+  rw [G.map_id, Category.comp_id, Category.id_comp]
+
+/-- The left dot in the lower layer. -/
+theorem left_dot_first {F F' G G' : Functor Type Type} (β : NatTrans G G') (α : NatTrans F F') :
+    (Pic.above (.beside (.strings G') (.dot α)) (.beside (.dot β) (.strings F))).meaning
+      = (Pic.beside (.dot β) (.dot α)).meaning := by
+  refine NatTrans.ext fun a => ?_
+  show (𝟙 _ ⊚ G'.map (α.app a)) ⊚ (β.app (F.obj a) ⊚ G.map (𝟙 _)) = β.app (F'.obj a) ⊚ G.map (α.app a)
+  rw [G.map_id, Category.comp_id, Category.id_comp]
+  exact β.naturality (α.app a)          -- the only place where a dot has to be natural
+-- #endregion
+
 /-! ### Crossing -/
 
 -- #region crossing
