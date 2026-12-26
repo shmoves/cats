@@ -9,9 +9,9 @@ From `Defs.lean`:
   `eval M : F.obj (U.obj M) ⟶ M`                multiply a list out (from Lecture II 3.2)
   `h.toFun`, `h.map_one`, `h.map_mul a b`       a homomorphism `h : M ⟶ N` and its two laws
   `toRight adj h`, `toLeft adj q`               the two directions between the hom-sets
-  `up_down adj h : toLeft adj (toRight adj h) = h`,  `down_up adj q`
-  `wrap adj d`, `unwrap adj c`                    unit and counit, with readable types
-  `unwrap_nat adj h : h ⊚ unwrap adj c = unwrap adj c' ⊚ L.map (R.map h)`
+  `toLeft_toRight adj h : toLeft adj (toRight adj h) = h`,  `toRight_toLeft adj q`
+  `eta adj d`, `eps adj c`                    unit and counit, with readable types
+  `eps_natural adj h : h ⊚ eps adj c = eps adj c' ⊚ L.map (R.map h)`
 
 Tactics that are enough for this file:
   `calc a = b := p` then `_ = c := q`   chain equations, as on paper
@@ -45,7 +45,7 @@ theorem eval_not_iso (M : Mon) : ¬ IsIso (eval M) := by
 
 -- #region pointed_join
 /-- The monad of pointed types flattens two layers of `Option`. -/
-theorem pointed_join (X : Type) : (monadOf pointedAdj).μ.app X = @optJoin X := by
+theorem pointed_join (X : Type) : (monadOf optionAdj).μ.app X = @optJoin X := by
   sorry
 -- #endregion
 
@@ -67,15 +67,9 @@ theorem no_free_nonempty (E : Type) [Nonempty E]
 
 /-! ### Monads from adjunctions -/
 
--- #region round_adj
-def roundAdj : Adjunction half double where
-  unit   := { app := fun n => ⟨show n.val ≤ 2 * ((n.val + 1) / 2) by sorry⟩, naturality := sorry }
-  counit := { app := fun k => ⟨show (2 * k.val + 1) / 2 ≤ k.val by sorry⟩, naturality := sorry }
-  triangle_left  := sorry
-  triangle_right := sorry
-
-/-- Its monad rounds up to an even number, as `roundUp` in I 10.1. -/
-theorem round_monad (n : Up) : ((double.comp half).obj n).val = roundUp n.val := by
+-- #region round_monad
+/-- The functor of the monad of `roundAdj` rounds up to an even number, as `roundUp` in I 10.1. -/
+theorem round_monad (n : NatLe) : ((double.comp half).obj n).n = roundUp n.n := by
   sorry
 -- #endregion
 

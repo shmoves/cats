@@ -93,7 +93,7 @@ window.CatsLogicII6_2 = (() => {
       } else {
         const A = by(s), all = L.functions(A.els.length, N.els.length).map(g => ({ g, b: L.broken(A, N, g) })), good = all.filter(x => !x.b), bad = all.filter(x => x.b);
         const why = ({ g, b }) => (b.law === 'unit' ? `the unit ${A.els[A.one]} goes to ${N.els[b.got]}, which is not the unit of the target` : `${A.els[b.x]} · ${A.els[b.y]} = ${A.els[A.mul(b.x, b.y)]} goes to ${N.els[b.whole]}, but ${N.els[g[b.x]]} · ${N.els[g[b.y]]} = ${N.els[b.parts]}`);
-        detail = `<p>${bad.length ? `${good.length} of the ${all.length} functions ${good.length === 1 ? 'respects' : 'respect'} the structure. The source has equations, and most functions break one of them.` : 'Every function respects the structure here, because the target has only one element.'}</p>
+        detail = `<p>${bad.length ? `${good.length} of the ${all.length} functions ${good.length === 1 ? 'respects' : 'respect'} the structure. The source has equations, and each of the other ${bad.length} breaks one of them.` : 'Every function respects the structure here, because the target has only one element.'}</p>
 <div class="table"><table>${good.map(x => `<tr><td>${graph(A.els, x.g)}</td><td><span class="ok">✓</span> homomorphism</td></tr>`).join('')}${bad.slice(0, 5).map(x => `<tr><td>${graph(A.els, x.g)}</td><td><span class="no">✗</span> ${why(x)}</td></tr>`).join('')}</table></div>${bad.length > 5 ? `<p>… and ${bad.length - 5} more functions that fail.</p>` : ''}`;
       }
       return `<h4>How many arrows, upstairs and downstairs?</h4>

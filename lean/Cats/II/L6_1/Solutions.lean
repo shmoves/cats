@@ -122,12 +122,6 @@ theorem sub_add (k : Nat) : Galois (fun n : Nat => n - k) (fun m => m + k) := by
 theorem mul_div (k : Nat) (hk : 0 < k) : Galois (fun n : Nat => n * k) (fun m => m / k) := by
   intro n m
   exact (Nat.le_div_iff_mul_le hk).symm
-
-/-- Adding 1 has no right adjoint. -/
-theorem no_right (g : Nat → Nat) : ¬ Galois (fun n : Nat => n + 1) g := by
-  intro h
-  -- `0 ≤ g 0` is true, and `0 + 1 ≤ 0` is not
-  exact Nat.not_succ_le_zero 0 ((h 0 0).mpr (Nat.zero_le (g 0)))
 -- #endregion
 
 -- #region quantifiers

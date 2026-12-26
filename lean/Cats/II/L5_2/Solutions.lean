@@ -83,7 +83,7 @@ theorem matched (A : Adjunction (Functor.id Button) (Functor.id Button)) :
 theorem counit_determined {L : Functor D C} {R : Functor C D} (A B : Adjunction L R)
     (h : ∀ d, eta A d = eta B d) (c : C) : eps A c = eps B c :=
   calc eps A c
-      = eps B c ⊚ L.map (R.map (eps A c) ⊚ eta B (R.obj c))   := (there_and_back B (eps A c)).symm
+      = eps B c ⊚ L.map (R.map (eps A c) ⊚ eta B (R.obj c))   := (toLeft_toRight B (eps A c)).symm
     _ = eps B c ⊚ L.map (R.map (eps A c) ⊚ eta A (R.obj c))   := by rw [h]
     _ = eps B c ⊚ L.map (𝟙 (R.obj c))                         := by rw [triangle_R]
     _ = eps B c                                               := by rw [L.map_id, Category.comp_id]

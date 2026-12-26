@@ -1,12 +1,12 @@
 /-
 Lecture II 6.1: EXERCISES. Replace each `sorry` with a proof or a definition.
 
-For `adj : Adjunction L R`, from `Defs.lean`:
+For `adj : Adjunction L R`, from `Defs.lean` of Lecture 5.2:
   `toRight adj f`          the translation of `f : L.obj d ⟶ c`, an arrow `d ⟶ R.obj c`
   `toLeft adj g`           the translation of `g : d ⟶ R.obj c`, an arrow `L.obj d ⟶ c`
   `toLeft_toRight adj f`   `toLeft adj (toRight adj f) = f`, and `toRight_toLeft adj g` the other one
-  `toRight_after adj f k`  `toRight adj (k ⊚ f) = R.map k ⊚ toRight adj f`
-  `toRight_before adj f h` `toRight adj (f ⊚ L.map h) = toRight adj f ⊚ h`
+  `toRight_after adj h f`  `toRight adj (h ⊚ f) = R.map h ⊚ toRight adj f`
+  `toRight_before adj f k` `toRight adj (f ⊚ L.map k) = toRight adj f ⊚ k`
 
 Useful tactics: `rw [h]`, `rw [← h]`, `funext x`, `intro`, `constructor`, `obtain ⟨x, hx⟩ := h`,
 `omega` (linear arithmetic on `Nat`), and `show t`, which restates the goal as `t` if both
@@ -82,9 +82,6 @@ theorem sub_add (k : Nat) : Galois (fun n : Nat => n - k) (fun m => m + k) := so
 
 /-- Whole division is right adjoint to multiplication, if we do not divide by zero. -/
 theorem mul_div (k : Nat) (hk : 0 < k) : Galois (fun n : Nat => n * k) (fun m => m / k) := sorry
-
-/-- Adding 1 has no right adjoint. -/
-theorem no_right (g : Nat → Nat) : ¬ Galois (fun n : Nat => n + 1) g := sorry
 -- #endregion
 
 -- #region quantifiers

@@ -7,75 +7,20 @@ import Cats.Adjunction
 import Cats.Limits
 import Cats.I.L2_1.Defs
 import Cats.II.L3_1.Defs
+import Cats.II.L5_2.Defs
 namespace Cats.II.L6_1
 open Cats Cats.I.L2_1
 open Cats.II.L3_1 (Cocone mapCone PreservesLimit)
 
 universe u v u₁ v₁ u₂ v₂
 
-/-! ## The correspondence, computed from unit and counit -/
+/-! ## The translations `toRight` (`φ`) and `toLeft` (`ψ`) and their laws are those of Lecture 5.2 -/
+
+export Cats.II.L5_2 (toRight toLeft toLeft_toRight toRight_toLeft toRight_after toRight_before)
 
 section
 variable {C : Type u₁} [Category.{u₁, v₁} C] {D : Type u₂} [Category.{u₂, v₂} D]
   {L : Functor D C} {R : Functor C D}
-
--- #region transpose
-/-- From an arrow of `C` to an arrow of `D`: map with `R`, and put the unit in front.
-This is `φ` of Lecture 5.2. -/
-def toRight (adj : Adjunction L R) {d : D} {c : C} (f : L.obj d ⟶ c) : d ⟶ R.obj c :=
-  R.map f ⊚ adj.unit.app d
-
-/-- And back, `ψ`: map with `L`, and put the counit behind. -/
-def toLeft (adj : Adjunction L R) {d : D} {c : C} (g : d ⟶ R.obj c) : L.obj d ⟶ c :=
-  adj.counit.app c ⊚ L.map g
--- #endregion
-
--- #region round-trips
-/-- One round trip uses the first triangle identity... -/
-theorem toLeft_toRight (adj : Adjunction L R) {d : D} {c : C} (f : L.obj d ⟶ c) :
-    toLeft adj (toRight adj f) = f := by
-  let ε (x : C) : L.obj (R.obj x) ⟶ x := adj.counit.app x
-  let η (x : D) : x ⟶ R.obj (L.obj x) := adj.unit.app x
-  have nat : ε c ⊚ L.map (R.map f) = f ⊚ ε (L.obj d) := (adj.counit.naturality f).symm
-  calc ε c ⊚ L.map (R.map f ⊚ η d)
-    _ = ε c ⊚ (L.map (R.map f) ⊚ L.map (η d)) := by rw [L.map_comp]
-    _ = (ε c ⊚ L.map (R.map f)) ⊚ L.map (η d) := (Category.assoc _ _ _).symm
-    _ = (f ⊚ ε (L.obj d)) ⊚ L.map (η d)       := by rw [nat]
-    _ = f ⊚ (ε (L.obj d) ⊚ L.map (η d))       := Category.assoc _ _ _
-    _ = f ⊚ 𝟙 (L.obj d)                       := congrArg (f ⊚ ·) (adj.triangle_left d)
-    _ = f                                     := Category.comp_id f
-
-/-- ...and the other one the second. -/
-theorem toRight_toLeft (adj : Adjunction L R) {d : D} {c : C} (g : d ⟶ R.obj c) :
-    toRight adj (toLeft adj g) = g := by
-  let ε (x : C) : L.obj (R.obj x) ⟶ x := adj.counit.app x
-  let η (x : D) : x ⟶ R.obj (L.obj x) := adj.unit.app x
-  have nat : R.map (L.map g) ⊚ η d = η (R.obj c) ⊚ g := adj.unit.naturality g
-  calc R.map (ε c ⊚ L.map g) ⊚ η d
-    _ = (R.map (ε c) ⊚ R.map (L.map g)) ⊚ η d := by rw [R.map_comp]
-    _ = R.map (ε c) ⊚ (R.map (L.map g) ⊚ η d) := Category.assoc _ _ _
-    _ = R.map (ε c) ⊚ (η (R.obj c) ⊚ g)       := by rw [nat]
-    _ = (R.map (ε c) ⊚ η (R.obj c)) ⊚ g       := (Category.assoc _ _ _).symm
-    _ = 𝟙 (R.obj c) ⊚ g                       := congrArg (· ⊚ g) (adj.triangle_right c)
-    _ = g                                     := Category.id_comp g
--- #endregion
-
--- #region transpose-natural
-/-- Naturality on the side of `C`: an arrow `k` after `f` becomes `R k` after its translation. -/
-theorem toRight_after (adj : Adjunction L R) {d : D} {c c' : C} (f : L.obj d ⟶ c) (k : c ⟶ c') :
-    toRight adj (k ⊚ f) = R.map k ⊚ toRight adj f := by
-  let η (x : D) : x ⟶ R.obj (L.obj x) := adj.unit.app x
-  show R.map (k ⊚ f) ⊚ η d = R.map k ⊚ (R.map f ⊚ η d)
-  rw [R.map_comp, Category.assoc]
-
-/-- Naturality on the side of `D`: `L h` before `f` becomes `h` before its translation. -/
-theorem toRight_before (adj : Adjunction L R) {d d' : D} {c : C} (f : L.obj d ⟶ c) (h : d' ⟶ d) :
-    toRight adj (f ⊚ L.map h) = toRight adj f ⊚ h := by
-  let η (x : D) : x ⟶ R.obj (L.obj x) := adj.unit.app x
-  have nat : R.map (L.map h) ⊚ η d' = η d ⊚ h := adj.unit.naturality h
-  show R.map (f ⊚ L.map h) ⊚ η d' = (R.map f ⊚ η d) ⊚ h
-  rw [R.map_comp, Category.assoc, nat, Category.assoc]
--- #endregion
 
 /-! ## An adjoint, one object at a time -/
 

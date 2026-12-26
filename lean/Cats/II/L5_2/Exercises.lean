@@ -12,7 +12,8 @@ For `H : HomAdjunction L R`:
   `H.source f k`            `φ (f ⊚ L.map k) = φ f ⊚ k`
 For `A : Adjunction L R`:
   `eta A d`, `eps A c`      the components of unit and counit
-  `triangle_L A d`, `triangle_R A c`, `there_and_back A f`
+  `toRight A f`, `toLeft A g`   the translations `φ f` and `ψ g`
+  `triangle_L A d`, `triangle_R A c`, `toLeft_toRight A f`
 
 Tactics that are enough for this file:
   `rw [h]`, `rw [← h]`      rewrite with an equation, left to right or right to left

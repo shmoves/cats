@@ -15,7 +15,7 @@ theorem one_generator (M : Mon) (m : M.Carrier) :
   intro k hk
   have same : toRight freeForget k = fun _ => m := funext fun _ => hk
   calc k
-    _ = toLeft freeForget (toRight freeForget k) := (up_down freeForget k).symm
+    _ = toLeft freeForget (toRight freeForget k) := (toLeft_toRight freeForget k).symm
     _ = toLeft freeForget (fun _ => m) := by rw [same]
 -- #endregion
 
@@ -35,7 +35,7 @@ theorem eval_not_iso (M : Mon) : ¬ IsIso (eval M) := by
 
 -- #region pointed_join
 /-- The monad of pointed types flattens two layers of `Option`. -/
-theorem pointed_join (X : Type) : (monadOf pointedAdj).μ.app X = @optJoin X := by
+theorem pointed_join (X : Type) : (monadOf optionAdj).μ.app X = @optJoin X := by
   funext o
   cases o with
   | none => rfl
@@ -62,20 +62,10 @@ theorem no_free_nonempty (E : Type) [Nonempty E]
 
 /-! ### Monads from adjunctions -/
 
--- #region round_adj
-def roundAdj : Adjunction half double where
-  unit :=
-    { app := fun n => ⟨show n.val ≤ 2 * ((n.val + 1) / 2) by omega⟩
-      naturality := fun _ => rfl }
-  counit :=
-    { app := fun k => ⟨show (2 * k.val + 1) / 2 ≤ k.val by omega⟩
-      naturality := fun _ => rfl }
-  triangle_left _ := rfl
-  triangle_right _ := rfl
-
-/-- Its monad rounds up to an even number, as `roundUp` in I 10.1. -/
-theorem round_monad (n : Up) : ((double.comp half).obj n).val = roundUp n.val := by
-  show 2 * ((n.val + 1) / 2) = n.val + n.val % 2
+-- #region round_monad
+/-- The functor of the monad of `roundAdj` rounds up to an even number, as `roundUp` in I 10.1. -/
+theorem round_monad (n : NatLe) : ((double.comp half).obj n).n = roundUp n.n := by
+  show 2 * ((n.n + 1) / 2) = n.n + n.n % 2
   omega
 -- #endregion
 
@@ -105,12 +95,12 @@ variable {C : Type u₁} [Category.{u₁, v₁} C] {D : Type u₂} [Category.{u�
 theorem upstairs (adj : Adjunction L R) {x y z : D}
     (g : y ⟶ R.obj (L.obj z)) (f : x ⟶ R.obj (L.obj y)) :
     toLeft adj (after adj g f) = toLeft adj g ⊚ toLeft adj f :=
-  calc unwrap adj (L.obj z) ⊚ L.map (R.map (unwrap adj (L.obj z)) ⊚ R.map (L.map g) ⊚ f)
-    _ = unwrap adj (L.obj z) ⊚ L.map (R.map (toLeft adj g) ⊚ f) := by
+  calc eps adj (L.obj z) ⊚ L.map (R.map (eps adj (L.obj z)) ⊚ R.map (L.map g) ⊚ f)
+    _ = eps adj (L.obj z) ⊚ L.map (R.map (toLeft adj g) ⊚ f) := by
           rw [← Category.assoc (R.map _) (R.map _) f, ← R.map_comp]; rfl
-    _ = (unwrap adj (L.obj z) ⊚ L.map (R.map (toLeft adj g))) ⊚ L.map f := by
+    _ = (eps adj (L.obj z) ⊚ L.map (R.map (toLeft adj g))) ⊚ L.map f := by
           rw [L.map_comp, Category.assoc]
-    _ = (toLeft adj g ⊚ unwrap adj (L.obj y)) ⊚ L.map f := by rw [unwrap_nat]
+    _ = (toLeft adj g ⊚ eps adj (L.obj y)) ⊚ L.map f := by rw [eps_natural]
     _ = toLeft adj g ⊚ toLeft adj f := Category.assoc _ _ _
 end
 -- #endregion

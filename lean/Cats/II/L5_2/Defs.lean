@@ -182,8 +182,8 @@ def eta (A : Adjunction L R) (d : D) : d ⟶ R.obj (L.obj d) := A.unit.app d
 def eps (A : Adjunction L R) (c : C) : L.obj (R.obj c) ⟶ c := A.counit.app c
 -- #endregion
 
-theorem eta_natural (A : Adjunction L R) {d d' : D} (k : d' ⟶ d) :
-    R.map (L.map k) ⊚ eta A d' = eta A d ⊚ k := A.unit.naturality k
+theorem eta_natural (A : Adjunction L R) {d d' : D} (k : d ⟶ d') :
+    R.map (L.map k) ⊚ eta A d = eta A d' ⊚ k := A.unit.naturality k
 
 theorem eps_natural (A : Adjunction L R) {c c' : C} (h : c ⟶ c') :
     h ⊚ eps A c = eps A c' ⊚ L.map (R.map h) := A.counit.naturality h
@@ -194,10 +194,21 @@ theorem triangle_L (A : Adjunction L R) (d : D) :
 theorem triangle_R (A : Adjunction L R) (c : C) :
     R.map (eps A c) ⊚ eta A (R.obj c) = 𝟙 (R.obj c) := A.triangle_right c
 
+-- #region translate
+/-- `φ`, from `C` to `D`: apply `R`, and put the unit in front. -/
+def toRight (A : Adjunction L R) {d : D} {c : C} (f : L.obj d ⟶ c) : d ⟶ R.obj c :=
+  R.map f ⊚ eta A d
+
+/-- `ψ`, from `D` to `C`: apply `L`, and put the counit behind. -/
+def toLeft (A : Adjunction L R) {d : D} {c : C} (g : d ⟶ R.obj c) : L.obj d ⟶ c :=
+  eps A c ⊚ L.map g
+-- #endregion
+
 -- #region there-and-back
 /-- Translate `f` to the right and back: nothing has changed. -/
-theorem there_and_back (A : Adjunction L R) {d : D} {c : C} (f : L.obj d ⟶ c) :
-    eps A c ⊚ L.map (R.map f ⊚ eta A d) = f := by
+theorem toLeft_toRight (A : Adjunction L R) {d : D} {c : C} (f : L.obj d ⟶ c) :
+    toLeft A (toRight A f) = f := by
+  show eps A c ⊚ L.map (R.map f ⊚ eta A d) = f
   rw [L.map_comp]              -- L respects composition
   rw [← Category.assoc]
   rw [← eps_natural]           -- the counit is natural
@@ -206,19 +217,33 @@ theorem there_and_back (A : Adjunction L R) {d : D} {c : C} (f : L.obj d ⟶ c) 
   rw [Category.comp_id]
 -- #endregion
 
-theorem back_and_there (A : Adjunction L R) {d : D} {c : C} (g : d ⟶ R.obj c) :
-    R.map (eps A c ⊚ L.map g) ⊚ eta A d = g := by
+/-- And the other way: the mirror image, with the right triangle. -/
+theorem toRight_toLeft (A : Adjunction L R) {d : D} {c : C} (g : d ⟶ R.obj c) :
+    toRight A (toLeft A g) = g := by
+  show R.map (eps A c ⊚ L.map g) ⊚ eta A d = g
   rw [R.map_comp, Category.assoc, eta_natural, ← Category.assoc, triangle_R, Category.id_comp]
 
 -- #region to-hom
-/-- From unit and counit to hom-sets: apply the functor, then complete with `η` or `ε`. -/
+/-- Natural in the target: `h` after `f` becomes `R h` after the translation of `f`. -/
+theorem toRight_after (A : Adjunction L R) {d : D} {c c' : C} (h : c ⟶ c') (f : L.obj d ⟶ c) :
+    toRight A (h ⊚ f) = R.map h ⊚ toRight A f := by
+  unfold toRight
+  rw [R.map_comp, Category.assoc]
+
+/-- Natural in the source: `L k` before `f` becomes `k` before the translation of `f`. -/
+theorem toRight_before (A : Adjunction L R) {d d' : D} {c : C} (f : L.obj d ⟶ c) (k : d' ⟶ d) :
+    toRight A (f ⊚ L.map k) = toRight A f ⊚ k := by
+  unfold toRight
+  rw [R.map_comp, Category.assoc, eta_natural, Category.assoc]
+
+/-- From unit and counit to hom-sets. -/
 def toHom (A : Adjunction L R) : HomAdjunction L R where
-  φ {d _} f := R.map f ⊚ eta A d
-  ψ {_ c} g := eps A c ⊚ L.map g
-  ψ_φ := there_and_back A
-  φ_ψ := back_and_there A
-  target h f := by rw [R.map_comp, Category.assoc]
-  source f k := by rw [R.map_comp, Category.assoc, eta_natural, Category.assoc]
+  φ := toRight A
+  ψ := toLeft A
+  ψ_φ := toLeft_toRight A
+  φ_ψ := toRight_toLeft A
+  target := toRight_after A
+  source := toRight_before A
 -- #endregion
 
 theorem Adjunction.ext {A B : Adjunction L R} (hu : ∀ d, A.unit.app d = B.unit.app d)
@@ -294,6 +319,69 @@ theorem compare_natural {R' : Functor C D} (H : HomAdjunction L R) (H' : HomAdju
   rw [compare_after]
   unfold compare
   rw [← H'.target, ← H.ψ_target, Category.comp_id]
+
+/-! ## An equivalence gives an adjunction -/
+
+-- #region equivalence
+/-- Two functors whose round trips are naturally isomorphic to the identity. The triangle
+identities are not demanded. -/
+structure CatEquiv (L : Functor D C) (R : Functor C D) where
+  η  : ∀ d : D, d ⟶ R.obj (L.obj d)
+  η' : ∀ d : D, R.obj (L.obj d) ⟶ d
+  η'_η  : ∀ d, η' d ⊚ η d = 𝟙 d
+  η_η'  : ∀ d, η d ⊚ η' d = 𝟙 (R.obj (L.obj d))
+  η_nat : ∀ {d d' : D} (k : d ⟶ d'), R.map (L.map k) ⊚ η d = η d' ⊚ k
+  ε  : ∀ c : C, L.obj (R.obj c) ⟶ c
+  ε' : ∀ c : C, c ⟶ L.obj (R.obj c)
+  ε'_ε  : ∀ c, ε' c ⊚ ε c = 𝟙 (L.obj (R.obj c))
+  ε_ε'  : ∀ c, ε c ⊚ ε' c = 𝟙 c
+  ε_nat : ∀ {c c' : C} (h : c ⟶ c'), h ⊚ ε c = ε c' ⊚ L.map (R.map h)
+-- #endregion
+
+theorem CatEquiv.L_faithful (E : CatEquiv L R) {d d' : D} {k k' : d ⟶ d'}
+    (h : L.map k = L.map k') : k = k' := by
+  have get (j : d ⟶ d') : E.η' d' ⊚ (R.map (L.map j) ⊚ E.η d) = j := by
+    rw [E.η_nat, ← Category.assoc, E.η'_η, Category.id_comp]
+  rw [← get k, h, get k']
+
+theorem CatEquiv.R_faithful (E : CatEquiv L R) {c c' : C} {f f' : c ⟶ c'}
+    (h : R.map f = R.map f') : f = f' := by
+  have get (j : c ⟶ c') : (E.ε c' ⊚ L.map (R.map j)) ⊚ E.ε' c = j := by
+    rw [← E.ε_nat, Category.assoc, E.ε_ε', Category.comp_id]
+  rw [← get f, h, get f']
+
+/-- `R` is full: every `g : R c ⟶ R c'` is `R` of an arrow, and here is one. -/
+def CatEquiv.lift (E : CatEquiv L R) {c c' : C} (g : R.obj c ⟶ R.obj c') : c ⟶ c' :=
+  E.ε c' ⊚ L.map g ⊚ E.ε' c
+
+theorem CatEquiv.map_lift (E : CatEquiv L R) {c c' : C} (g : R.obj c ⟶ R.obj c') :
+    R.map (E.lift g) = g := by
+  have same : E.ε c' ⊚ L.map (R.map (E.lift g)) = E.ε c' ⊚ L.map g := by
+    rw [← E.ε_nat]
+    unfold CatEquiv.lift
+    rw [Category.assoc, Category.assoc, E.ε'_ε, Category.comp_id]
+  have cancel (j : L.obj (R.obj c) ⟶ L.obj (R.obj c')) : E.ε' c' ⊚ (E.ε c' ⊚ j) = j := by
+    rw [← Category.assoc, E.ε'_ε, Category.id_comp]
+  apply E.L_faithful
+  rw [← cancel (L.map (R.map (E.lift g))), same, cancel]
+
+-- #region equivalence-adjunction
+/-- `f ↦ R f ⊚ η` is a natural bijection, because `R` is full and faithful and `η` can be undone. -/
+def CatEquiv.toHomAdjunction (E : CatEquiv L R) : HomAdjunction L R where
+  φ {d _} f := R.map f ⊚ E.η d
+  ψ {d _} g := E.lift (g ⊚ E.η' d)        -- the arrow that `R` sends to `g ⊚ η' d`
+  ψ_φ f := by
+    apply E.R_faithful
+    rw [E.map_lift, Category.assoc, E.η_η', Category.comp_id]
+  φ_ψ g := by rw [E.map_lift, Category.assoc, E.η'_η, Category.comp_id]
+  target h f := by rw [R.map_comp, Category.assoc]
+  source f k := by rw [R.map_comp, Category.assoc, E.η_nat, Category.assoc]
+
+/-- So every equivalence gives an adjunction, and its unit is the old `η`. -/
+theorem CatEquiv.unit_kept (E : CatEquiv L R) (d : D) :
+    E.toHomAdjunction.toUnit.unit.app d = E.η d :=
+  show R.map (𝟙 (L.obj d)) ⊚ E.η d = E.η d by rw [R.map_id, Category.id_comp]
+-- #endregion
 
 /-! ## In programming: endofunctors of types -/
 
