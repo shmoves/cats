@@ -70,7 +70,8 @@ instance coalgebraCategory (F : Functor C C) : Category (Coalgebra F) where
 structure ComonadOn (W : Functor C C) where
   extract   : NatTrans W (Functor.id C)
   duplicate : NatTrans W (W.comp W)
-  counit_left  : ∀ A : C, (extract.app (W.obj A) : W.obj (W.obj A) ⟶ W.obj A) ⊚ duplicate.app A = 𝟙 (W.obj A)
+  counit_left  : ∀ A : C,
+    (extract.app (W.obj A) : W.obj (W.obj A) ⟶ W.obj A) ⊚ duplicate.app A = 𝟙 (W.obj A)
   counit_right : ∀ A : C, W.map (extract.app A) ⊚ duplicate.app A = 𝟙 (W.obj A)
   coassoc : ∀ A : C,
     (duplicate.app (W.obj A) : W.obj (W.obj A) ⟶ W.obj (W.obj (W.obj A))) ⊚ duplicate.app A

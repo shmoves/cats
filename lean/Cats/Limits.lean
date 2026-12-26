@@ -18,7 +18,8 @@ def Functor.const (J : Type u₁) [Category.{u₁, v₁} J] (c : C) : Functor J 
 -- #endregion
 
 -- #region cone
-/-- A cone over the diagram `D` with apex `c` is a natural transformation from the constant functor. -/
+/-- A cone over the diagram `D` with apex `c`:
+a natural transformation from the constant functor. -/
 abbrev Cone (D : Functor J C) (c : C) := NatTrans (Functor.const J c) D
 -- #endregion
 
