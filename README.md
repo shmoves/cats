@@ -2,7 +2,7 @@
 
 An interactive companion to Bartosz Milewski's lectures [Category Theory I](https://www.youtube.com/playlist?list=PLbgaMIhjbmEnaH_LTkxLI7FMa2HsnawM_), [II](https://www.youtube.com/playlist?list=PLbgaMIhjbmElia1eCEZNvsVscFef9m0dm) and [III](https://www.youtube.com/playlist?list=PLbgaMIhjbmEn64WVX4B08B4h2rOtueWIL), for computer scientists. Read it at <https://shmoves.github.io/cats/>. It keeps the language of sets (elements) apart from the language of categories (arrows), and uses Lean 4 for code.
 
-Written so far: all of part I. Parts II and III are listed with links to the videos.
+Written so far: all of parts I and II. Part III is listed with links to the videos. YouTube has no captions for II 4.2 to 9.2, so those chapters follow Milewski's book *Category Theory for Programmers* and his blog instead.
 
 ## Read it
 
