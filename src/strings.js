@@ -42,7 +42,7 @@
   }
 
   // Follow the strings upwards. Each wire runs from one dot (or the bottom) to another (or the top).
-  function trace(p, functors) {
+  function trace(p, functors, home) {
     const wires = [], dots = [], levels = [];
     const wire = name => { const w = { name, from: null, to: null }; wires.push(w); return w; };
     let now = p.start.map(wire);
@@ -67,9 +67,8 @@
     let regions = null;
     const typed = levels.flat().every(w => functors[w.name] || w.name === '1');
     if (typed && Object.keys(functors).length) {
-      const first = levels.flat().find(w => functors[w.name]);
       const side = (ws, right) => { let at = right; const r = [at]; for (const w of [...ws].reverse()) if (w.name !== '1') { const f = functors[w.name]; if (f.from !== at) throw new Error(`String diagram: ${w.name} starts in ${f.from}, but the region on its right is ${at}`); r.unshift(at = f.to); } else r.unshift(at); return r; };
-      const right = levels.map(ws => [...ws].reverse().find(w => functors[w.name])).filter(Boolean).map(w => functors[w.name].from)[0] ?? functors[first.name].from;
+      const right = levels.map(ws => [...ws].reverse().find(w => functors[w.name])).filter(Boolean).map(w => functors[w.name].from)[0] ?? home;
       regions = levels.map(ws => side(ws, right));
       if (new Set(regions.map(r => r[0])).size > 1) throw new Error('String diagram: the region on the left changes from level to level');
     }
@@ -97,8 +96,8 @@
     t.width = Math.max(0, ...t.wires.map(w => w.x));
   }
 
-  function panel(p, spec, height, names) {
-    const t = trace(p, spec.functors); place(t);
+  function panel(p, spec, height, names, home) {
+    const t = trace(p, spec.functors, home); place(t);
     // Labels to the right of the last string may need a wider margin.
     const over = [...t.dots.filter(d => d.in.length === 1 || d.out.length === 1).map(d => d.x * U + 14 + wide(d.name)), ...t.wires.filter(w => w.from && w.to).map(w => w.x * U + 12 + wide(w.name))];
     const n = p.layers.length, W = Math.max(t.width * U + 2 * M, ...over.map(v => v + M + 8)), top = height * H, pad = (height - n) * H / 2;
@@ -146,7 +145,9 @@
     const spec = typeof src === 'string' ? parse(src) : src;
     const names = [...new Set(Object.values(spec.functors).flatMap(g => [g.from, g.to]))];
     const height = Math.max(1, ...spec.panels.map(p => p.layers.length));
-    const ps = spec.panels.map(p => panel(p, spec, height, names));
+    // A picture without strings is one region: the one on the right of the other pictures.
+    const last = spec.panels.flatMap(p => [p.start, ...p.layers.map(l => l.flatMap(c => c.wire ?? c.out))]).map(ws => [...ws].reverse().find(w => spec.functors[w])).find(Boolean);
+    const ps = spec.panels.map(p => panel(p, spec, height, names, last && spec.functors[last].from));
     ps.forEach((q, i) => { if (i && q.ends.join('|') !== ps[0].ends.join('|')) throw new Error(`String diagram: the two sides of "=" have different ends: ${ps[0].ends.join(' to ')} and ${q.ends.join(' to ')}`); });
     let x = 0, body = '';
     ps.forEach((q, i) => {

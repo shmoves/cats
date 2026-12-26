@@ -34,3 +34,7 @@ test('a long name on the last string stays inside the picture', () => {
   const width = +svg.match(/viewBox="0 0 ([\d.]+)/)[1], x = +svg.match(/class="dot" x="([\d.]+)"/)[1];
   assert.ok(x + 4.5 * 'flatten'.length <= width);
 });
+test('a picture without strings is one region', () => {
+  const svg = render(`${adj}start\n[η: -> R L]\n[ε′: R L -> ]\n= nothing left\nstart`);
+  assert.equal([...svg.matchAll(/class="reg"[^>]*>C</g)].length, 2);
+});
