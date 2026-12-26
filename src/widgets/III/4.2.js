@@ -39,7 +39,7 @@ window.CatsLogicIII4_2 = (() => {
       say: s => `This is the set {p, q, r} with the <b>chosen element ${X[s[0]]}</b>, a pointed set.`, good: [1, 0, 1, 2], bad: [0, 1, 1, 2],
     },
     writer: {
-      name: 'a note 0 or 1, notes added mod 2', tx: S.flatMap(x => [`(${X[x]}, 0)`, `(${X[x]}, 1)`]), eta: x => 2 * x,
+      name: 'a note 0 or 1, added mod 2', tx: S.flatMap(x => [`(${X[x]}, 0)`, `(${X[x]}, 1)`]), eta: x => 2 * x,
       ttx: S.flatMap(x => [0, 1].flatMap(k => [0, 1].map(n => ({ show: `((${X[x]}, ${k}), ${n})`, mu: 2 * x + (n + k) % 2, map: s => 2 * s[2 * x + k] + n })))),
       say: s => { const m = S.filter(x => s[2 * x + 1] !== x); return `This is an <b>action</b>: note 0 does nothing, and note 1 ${m.length ? `swaps ${X[m[0]]} and ${X[m[1]]}` : 'does nothing either'}. Doing it twice is note 0 again.`; },
       good: [0, 1, 1, 0, 2, 2], bad: [0, 1, 1, 2, 2, 0],
@@ -117,7 +117,7 @@ ${[0, 1].map(i => `<tr><td>Cutting ${i + 1}</td><td>${L.show(parts[i])}</td><td>
       return `<h4>Build an algebra on {p, q, r}</h4>
 <p>Choose a monad. Then click a value to change it. Every table is an algebra of the <em>functor</em>. Which ones are algebras of the <em>monad</em>?</p>
 <div class="bar">${Object.entries(L.MONADS).map(([i, y]) => button(y.name, i === id, `data-act="m:${i}"`)).join('')}</div>
-<div class="bar">${button('a lawful example', null, 'data-act="good"')}${button('an example that fails', null, 'data-act="bad"')}</div>
+<div class="bar">${button('a fair example', null, 'data-act="good"')}${button('an example that fails', null, 'data-act="bad"')}</div>
 <div class="table"><table class="grid-table"><tr>${m.tx.map(y => `<th scope="col">${y}</th>`).join('')}</tr><tr>${m.tx.map((y, i) => `<td><button data-act="v:${i}" aria-label="σ of ${y} is ${x(s[i])}, change">${x(s[i])}</button></td>`).join('')}</tr></table></div>
 <div aria-live="polite"><ul class="checks"><li>${u ? verdict(false, `<b>First law.</b> σ(${u.input}) must be ${x(u.want)}, but it is ${x(u.got)}.`) : verdict(true, '<b>First law.</b> Wrap an element, evaluate, and it is back.')}</li>
 <li>${f ? verdict(false, `<b>Second law.</b> Take ${f.input}. Flatten first: ${f.flatTo}, with the value ${x(f.a)}. Evaluate inside first: ${f.insideTo}, with the value ${x(f.b)}.`) : verdict(true, `<b>Second law.</b> Both routes agree on all ${m.ttx.length} values with two layers.`)}</li></ul>

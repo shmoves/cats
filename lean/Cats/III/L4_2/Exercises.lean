@@ -58,13 +58,6 @@ theorem step_action {X : Type} (σ : X × Nat → X) (h : IsAlgebra (writerM nat
   sorry
 -- #endregion
 
--- #region one_element
-/-- An algebra of the monad that keeps nothing has exactly one element. -/
-theorem one_element {X : Type} (σ : Unit → X) (h : IsAlgebra forgetAllM ⟨X, σ⟩) (x : X) :
-    x = σ () := by
-  sorry
--- #endregion
-
 /-! ### The category of algebras -/
 
 section

@@ -268,18 +268,6 @@ example : ((freeT listM).map (A := Nat) (B := Nat) (· + 1)).arrow ([2, 3] : Lis
 
 /-! ## For the exercises -/
 
--- #region constant
-/-- The monad that keeps nothing: `T X` has one element, whatever `X` is. -/
-def forgetAll : BindMonad (fun _ => Unit) where
-  ret _ := ()
-  bind _ _ := ()
-  ret_bind _ _ := rfl
-  bind_ret _ := rfl
-  bind_assoc _ _ _ := rfl
-
-abbrev forgetAllM : MonadOn forgetAll.toJoin.functor := forgetAll.toJoin.toMonadOn
--- #endregion
-
 -- #region first-only
 /-- A wrong way to flatten: keep the first inner list, and drop the others. -/
 def firstOnly {X : Type} : List (List X) → List X
