@@ -117,7 +117,7 @@ window.CatsLogicII8_1 = (() => {
         else if (last.kind === 'old') msg = 'This part is evaluated already. Its layer has been replaced by one value.';
         else if (last.kind === 'one') {
           const f = L.map(x => L.evaluate(A.act, x), l), q = v => (alg === 'text' ? `“${v}”` : showV(v));
-          msg = `You handed α the layer <b>${showL(f, q)}</b>, and it answered <b>${q(value(last.p))}</b>. It did not see how the numbers or texts in the holes came about.`;
+          msg = `You handed α the layer <b>${showL(f, q)}</b>, and it answered <b>${q(value(last.p))}</b>. It did not see how the answers in the holes came about.`;
           if (l[0] === 'num') msg = `You handed α the layer <b>num ${l[1]}</b>, which has no holes. It answered <b>${q(value(last.p))}</b>.`;
         } else msg = last.n === 1 ? 'One round: a single box was ready, and it is evaluated.' : `One round: all ${last.n} boxes that were ready are evaluated. Their order among each other does not matter.`;
       }
@@ -128,7 +128,7 @@ window.CatsLogicII8_1 = (() => {
 <div class="bar"><span>Algebra:</span>${Object.entries(L.ALGEBRAS).map(([n, a]) => button(a.name, n === alg, `data-act="alg:${n}"`)).join('')}</div>
 ${svg}
 <div class="bar">${button('Evaluate everything that is ready', null, `data-act="round"${end ? ' disabled' : ''}`)}${button('Start again', null, `data-act="reset"${done.size ? '' : ' disabled'}`)}</div>
-<div aria-live="polite"><p>${msg}</p>${end ? `<p><b>Finished: ${showV(value(''))}.</b> The algebra was used ${all.length} times, once for each layer. Now switch the algebra: the tree stays, the answers change.</p>` : ''}</div>`;
+<div aria-live="polite"><p>${msg}</p>${end ? `<p><b>Finished: ${showV(value(''))}.</b> The algebra was used ${all.length} times, once for each box. Now switch the algebra: the tree stays, the answers change.</p>` : ''}</div>`;
     }, d => {
       const { e } = L.EXPRS[k];
       if (d.dot) {
@@ -188,7 +188,7 @@ ${svg}
         if (start === 0) say += ` We started from nothing, so this is the initial algebra: ${F.init}.`;
         else if (zero.settled && zero.xs.at(-1) === end) say += ' Starting from 0 leads to the same place.';
         else say += ` But this is not where you end up when you start from 0. The initial algebra is ${F.init}. So the start matters.`;
-      } else if (F.id === 'power') say = `The sizes run away${start === 0 ? '' : ', as they do from every start'}. For the other functors that run away, one can collect everything that appears at some stage, and gets an infinite fixed point. Not here: the collection always has more subsets than elements. There is no initial algebra.`;
+      } else if (F.id === 'power') say = `The sizes run away${start === 0 ? '' : ', as they do from every start'}. For the other functors that run away from 0, one can collect everything that appears at some stage, and gets an infinite fixed point. Not here: the collection always has more subsets than elements. There is no initial algebra.`;
       else if (zero.settled) say = `The sizes run away. But if you start from 0, they stay at ${show(zero.xs.at(-1))}, and that is the initial algebra: ${F.init}. So the start matters.`;
       else say = `The sizes never settle, so no finite set is a fixed point reached in this way.${start === 0 ? ` Collect everything that appears at some stage, and you get the initial algebra: ${F.init}. It is infinite.` : ` Start from 0 to build the initial algebra, which is infinite: ${F.init}.`}`;
       return `<h4>Apply the functor again and again</h4>

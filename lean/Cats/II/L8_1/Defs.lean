@@ -339,14 +339,21 @@ def shape (S : Type) (P : S → Type) : Functor Type Type where
 -- #endregion
 
 -- #region tree-initial
-/-- Every functor of this form has an initial algebra. -/
+/-- "Put the layer on top", for trees. -/
 def tree (S : Type) (P : S → Type) : Algebra (shape S P) where
   carrier := Tree S P
   act := fun ⟨s, k⟩ => .node s k
 
+-- #endregion
+
+-- #region run-tree
+/-- The only recursion that is needed for all functors of this form. -/
 def runTree {S : Type} {P : S → Type} (A : Algebra (shape S P)) : Tree S P → A.carrier
   | .node s k => A.act ⟨s, fun p => runTree A (k p)⟩
+-- #endregion
 
+-- #region tree-initial-proof
+/-- Every functor of this form has an initial algebra. -/
 theorem tree_initial (S : Type) (P : S → Type) : IsInitial (tree S P) where
   exist A := ⟨{ arrow := runTree A, comm := rfl }⟩
   unique A f g := by

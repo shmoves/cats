@@ -166,7 +166,7 @@ window.CatsLogic8_2 = (() => {
 ${stepBar(k, evs.length)}
 ${outline(t, st, e?.path.join('.'), v, ['Part', 'Its layer', 'cata of it'], 'waiting')}
 <p>The whole computation now: <code>${L.term(t, A.f, st)}</code></p>
-<div aria-live="polite"><p>${say}</p>${k === evs.length ? `<p>${verdict(true, `<b>Finished: ${v(t)}.</b>`)} The value has ${n} layer${n === 1 ? '' : 's'}. ${n === 1 ? 'It' : 'Each'} was opened once, and the algebra was called ${n} time${n === 1 ? '' : 's'}. Choose another algebra: the steps stay the same, and only the last column changes.</p>` : ''}</div>`;
+<div aria-live="polite"><p>${say}</p>${k === evs.length ? `<p>${verdict(true, `<b>Finished: ${v(t)}.</b>`)} The value is built from ${n} constructor${n === 1 ? '' : 's'}. ${n === 1 ? 'It' : 'Each'} was opened once, and the algebra was called ${n} time${n === 1 ? '' : 's'}. Choose another algebra: the steps stay the same, and only the last column changes.</p>` : ''}</div>`;
     }, d => {
       const [a, v] = (d.act ?? '').split(/:(.*)/);
       if (a === 'fam') load(v); else if (a === 'val') { val = v; k = 0; } else if (a === 'alg') alg = v;
