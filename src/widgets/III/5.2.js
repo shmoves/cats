@@ -57,7 +57,8 @@ window.CatsLogicIII5_2 = (() => {
       const svg = `<svg viewBox="0 0 300 ${H}" style="max-width:20rem;width:100%" role="img" aria-label="${n ? f.map((k, i) => `output ${i} reads input ${k}`).join(', ') : 'no outputs'}">
 ${f.map((k, i) => `<path d="M75 ${y(k, m)} C150 ${y(k, m)} 150 ${y(i, n)} 225 ${y(i, n)}" fill="none" stroke="currentColor" stroke-width="2"/>`).join('')}
 ${Array.from({ length: m }, (_, i) => node(75, i, m, `${i}: ${V[i]}`, 'end')).join('')}${f.map((k, i) => node(225, i, n, `${i}: ${V[k]}`, 'start')).join('')}</svg>`;
-      const note = [d.dup.length ? `Input ${d.dup.join(' and ')} is read more than once: <b>duplicated</b>.` : '', d.drop.length ? `Input ${d.drop.join(' and ')} is not read: <b>dropped</b>.` : ''].filter(Boolean).join(' ');
+      const some = xs => (xs.length === 1 ? `Input ${xs[0]} is` : `Inputs ${xs.slice(0, -1).join(', ')} and ${xs.at(-1)} are`);
+      const note = [d.dup.length ? `${some(d.dup)} read more than once: <b>duplicated</b>.` : '', d.drop.length ? `${some(d.drop)} not read: <b>dropped</b>.` : ''].filter(Boolean).join(' ');
       return `<h4>Wire outputs to inputs</h4>
 <p>Data flows from left to right. Each output reads exactly one input. Click to choose which.</p>
 <div class="bar"><span>Inputs:</span>${[0, 1, 2, 3].map(k => button(k, k === m, `data-act="m:${k}" aria-label="${k} inputs"`)).join('')}</div>
