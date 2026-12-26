@@ -139,3 +139,5 @@ import Cats.III.L4_1.Solutions
 import Cats.III.L4_1.Exercises
 import Cats.III.L6_2.Solutions
 import Cats.III.L6_2.Exercises
+import Cats.III.L2_2.Solutions
+import Cats.III.L2_2.Exercises
