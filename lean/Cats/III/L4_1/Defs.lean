@@ -143,6 +143,10 @@ def secondBool : List Bool → Bool | _ :: y :: _ => y | _ => true
 #guard third [42] == 0                                          -- the first law fails
 #guard third (listJoin [[], [1, 2, 3]]) == 3                    -- flatten first
 #guard third ([[], [1, 2, 3]].map third) == 0                   -- inside first
+
+#guard List.length [42] == 1                                    -- "length": the first law fails
+#guard List.length (listJoin [[7, 7]]) == 2                     -- flatten first
+#guard List.length ([[7, 7]].map List.length) == 1              -- inside first
 -- #endregion
 
 -- #region is-zero
