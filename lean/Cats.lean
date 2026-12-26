@@ -6,6 +6,9 @@ import Cats.Hom
 import Cats.Limits
 import Cats.Adjunction
 import Cats.Algebra
+import Cats.Horizontal
+import Cats.MonadAlgebra
+import Cats.End
 import Cats.I.L1_1.Defs
 import Cats.I.L1_1.Exercises
 import Cats.I.L1_1.Solutions

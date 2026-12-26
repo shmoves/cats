@@ -41,5 +41,6 @@ Ordinary Markdown with `$math$`, plus:
 - `:::: exercise id=… level=1|2|3 kind="…" title="…"` containing `::: hint` and `::: solution`
 - ```` ```lean file=I/L2_1/Defs.lean#epi ````: shows the part between `-- #region epi` and `-- #endregion`, so code on the page is code that compiles
 - ```` ```diagram ```` and ```` ```widget name ````: see `content/I/2.1.md` for examples
+- ```` ```strings ````: a string diagram; `AUTHORING.md` describes the language
 
 The build fails on broken internal links, duplicate ids, invalid math and missing Lean regions.

@@ -1,4 +1,5 @@
 // Turns content/*.md into a static site in dist/. See README.md for the markup.
+import vm from 'node:vm';
 import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync, existsSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import MarkdownIt from 'markdown-it';
@@ -80,6 +81,16 @@ function diagram(src) {
   return `<figure class="diagram"><svg viewBox="${x0} ${y0} ${w} ${h}" style="max-width:${w * 1.15}px" role="img" aria-label="Diagram. ${esc(alt)}"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9" class="head"/></marker></defs>${body}</svg>${caption ? `<figcaption>${md.renderInline(caption)}</figcaption>` : ''}</figure>`;
 }
 
+/* ---------- String diagrams ---------- */
+
+// The language is described at the top of src/strings.js. Pages load the same file for their widgets.
+const strings = vm.createContext({ window: {} });
+vm.runInContext(read('src/strings.js'), strings);
+function stringDiagram(src) {
+  const { CatsStrings } = strings.window, { caption } = CatsStrings.parse(src);
+  return `<figure class="diagram">${CatsStrings.render(src)}${caption ? `<figcaption>${md.renderInline(caption)}</figcaption>` : ''}</figure>`;
+}
+
 /* ---------- Markdown ---------- */
 
 const md = new MarkdownIt({ html: true, typographer: false });
@@ -149,6 +160,7 @@ md.renderer.rules.fence = (tokens, i, _o, env) => {
     return `<figure class="lean"><pre tabindex="0"><code>${highlightLean(content.trimEnd())}</code></pre></figure>`;
   }
   if (lang === 'diagram') return diagram(content);
+  if (lang === 'strings') return stringDiagram(content);
   if (lang === 'widget') {
     env.widgets.add(rest[0]);
     return `<div class="widget" data-widget="${esc(rest[0])}" data-config="${esc(JSON.stringify(content.trim() ? JSON.parse(content) : {}))}"><p>This part is interactive and needs JavaScript.</p></div>`;
@@ -186,6 +198,7 @@ ${main}
 </main></div>
 <script src="${base}exercises.js"></script>
 <script src="${base}app.js"></script>
+<script src="${base}strings.js"></script>
 <script src="${base}widgets.js"></script>
 ${script}</body>
 </html>
@@ -207,7 +220,7 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, 'katex/fonts'), { recursive: true });
 cpSync(join(root, 'node_modules/katex/dist/katex.min.css'), join(out, 'katex/katex.min.css'));
 cpSync(join(root, 'node_modules/katex/dist/fonts'), join(out, 'katex/fonts'), { recursive: true, filter: f => !/\.(ttf|woff)$/.test(f) });
-for (const f of ['style.css', 'app.js', 'widgets.js', 'widgets']) cpSync(join(root, 'src', f), join(out, f), { recursive: true });
+for (const f of ['style.css', 'app.js', 'strings.js', 'widgets.js', 'widgets']) cpSync(join(root, 'src', f), join(out, f), { recursive: true });
 
 const all = [];
 for (const c of courses) mkdirSync(join(out, c.id), { recursive: true });

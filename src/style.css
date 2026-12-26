@@ -101,3 +101,7 @@ th, td { text-align: left; vertical-align: top; padding: .5rem .7rem; border-bot
 td.hot, th.hot { background: var(--cat-bg); } td.clash { background: var(--warn-bg); color: var(--bad); font-weight: 700; }
 .quiz blockquote { margin: .8rem 0; font: 1.1rem/1.5 var(--serif); min-height: 3.3rem; }
 @media print { .top, .toc, .around, .rate, .reveal, .widget { display: none; } }
+.strings .str { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; } .strings .str.one { stroke: var(--soft); stroke-width: 1.4; stroke-dasharray: 2 5; }
+.strings circle { fill: var(--cat); } .strings text { font: italic 17px var(--serif); fill: var(--ink); text-anchor: middle; } .strings .dot { fill: var(--cat); } .strings .mid { font-size: 15px; } .strings .eq { font: 24px var(--serif); } .strings .why { font: 12.5px var(--sans); fill: var(--soft); }
+.strings .reg { font: 700 12.5px var(--sans); fill: var(--soft); } .strings .cut { stroke: var(--soft); stroke-dasharray: 5 4; }
+.strings polygon { stroke: none; } .strings .r0 { fill: color-mix(in srgb, var(--cat) 7%, transparent); } .strings .r1 { fill: color-mix(in srgb, var(--set) 13%, transparent); } .strings .r2 { fill: color-mix(in srgb, var(--good) 13%, transparent); } .strings .r3 { fill: color-mix(in srgb, var(--bad) 11%, transparent); }

@@ -91,20 +91,20 @@
       "7": "Ends and coends"
     },
     "lectures": [
-      {"id": "1.1", "video": "F5uEpKwHqdk", "title": "Overview part 1"},
-      {"id": "1.2", "video": "CfoaY2Ybf8M", "title": "Overview part 2"},
-      {"id": "2.1", "video": "eOdBTqY3-Og", "title": "String Diagrams part 1"},
-      {"id": "2.2", "video": "lqq9IFSPp7Q", "title": "String Diagrams part 2"},
-      {"id": "3.1", "video": "9p6_U5yV0ro", "title": "Adjunctions and monads"},
-      {"id": "3.2", "video": "uXfBmsQJsN4", "title": "Monad Algebras"},
-      {"id": "4.1", "video": "-wlT81LQ4Oc", "title": "Monad algebras part 2"},
-      {"id": "4.2", "video": "9f8PumwS2gU", "title": "Monad algebras part 3"},
-      {"id": "5.1", "video": "5PaxKu2TXno", "title": "Eilenberg Moore and Lawvere"},
-      {"id": "5.2", "video": "zCTAn_nIrS0", "title": "Lawvere Theories"},
-      {"id": "6.1", "video": "XJgfrF3O6iE", "title": "Profunctors"},
-      {"id": "6.2", "video": "TAPxt26YyEI", "title": "Ends"},
-      {"id": "7.1", "video": "DseY4qIGZV4", "title": "Natural transformations as ends"},
-      {"id": "7.2", "video": "jQUebw8uac0", "title": "Coends"}
+      {"id": "1.1", "video": "F5uEpKwHqdk", "title": "Overview part 1", "about": "Pictures and equations, evaluating and building: the plan of part III"},
+      {"id": "1.2", "video": "CfoaY2Ybf8M", "title": "Overview part 2", "about": "Products over all types, distances instead of arrows, and other places this leads to"},
+      {"id": "2.1", "video": "eOdBTqY3-Og", "title": "String Diagrams part 1", "about": "Functors as strings, natural transformations as dots"},
+      {"id": "2.2", "video": "lqq9IFSPp7Q", "title": "String Diagrams part 2", "about": "Sliding dots, and the laws of a monad as strings you can pull straight"},
+      {"id": "3.1", "video": "9p6_U5yV0ro", "title": "Adjunctions and monads", "about": "Cups, caps and snakes, and the monad hidden in every adjunction"},
+      {"id": "3.2", "video": "uXfBmsQJsN4", "title": "Monad Algebras", "about": "Why that is a monad, and evaluators that play fair with it"},
+      {"id": "4.1", "video": "-wlT81LQ4Oc", "title": "Monad algebras part 2", "about": "Translating pictures into components: shifting and lifting"},
+      {"id": "4.2", "video": "9f8PumwS2gU", "title": "Monad algebras part 3", "about": "Algebras of the list monad are monoids, and an adjunction for every monad"},
+      {"id": "5.1", "video": "5PaxKu2TXno", "title": "Eilenberg Moore and Lawvere", "about": "From a monad to an adjunction and back, and algebra by operations and laws"},
+      {"id": "5.2", "video": "zCTAn_nIrS0", "title": "Lawvere Theories", "about": "One small category that knows everything all monoids have in common"},
+      {"id": "6.1", "video": "XJgfrF3O6iE", "title": "Profunctors", "about": "Relations that come with proofs, and functors that turn round one argument"},
+      {"id": "6.2", "video": "TAPxt26YyEI", "title": "Ends", "about": "The product over a whole category, with a condition that ties it together"},
+      {"id": "7.1", "video": "DseY4qIGZV4", "title": "Natural transformations as ends", "about": "Naturality as a wedge condition, and Yoneda written as an integral"},
+      {"id": "7.2", "video": "jQUebw8uac0", "title": "Coends", "about": "Sums over a whole category, hidden types, and proofs by calculation"}
     ]
   }
 ]
