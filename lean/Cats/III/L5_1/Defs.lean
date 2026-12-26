@@ -166,6 +166,35 @@ theorem fromKl_forget (adj : Adjunction L R) : R.comp (fromKl adj) = klForget (m
   functor_ext (fun {_ b} f => R.map_comp (eps adj (L.obj b.of)) (L.map f))
 -- #endregion
 
+/-- Equal functors do the same with every arrow. (`HEq`: the two sides have types that are equal,
+but not by computation.) -/
+theorem map_heq {F G : Functor C D} (e : F = G) {a b : C} (f : a ⟶ b) : HEq (F.map f) (G.map f) := by
+  cases e; rfl
+
+/-- An arrow out of `L a` is known from its translation. -/
+theorem from_translation (adj : Adjunction L R) {a : C} {d : D} (h : L.obj a ⟶ d) :
+    h = eps adj d ⊚ L.map (R.map h ⊚ eta adj a) := by
+  rw [L.map_comp, ← Category.assoc, ← eps_natural adj h, Category.assoc, triangle_L, Category.comp_id]
+
+-- #region from-kleisli-unique
+/-- There is no other choice: whatever satisfies the two conditions is `fromKl adj`. -/
+theorem fromKl_unique (adj : Adjunction L R) (K : Functor (Kl (monadOf adj)) D)
+    (up : K.comp (klFree (monadOf adj)) = L) (down : R.comp K = klForget (monadOf adj)) :
+    K = fromKl adj
+-- #endregion
+  := by
+  obtain ⟨obj, map, i, c⟩ := K
+  have o : obj = fun a => L.obj a.of := funext fun a => congrFun (congrArg Functor.obj up) a.of
+  subst o
+  refine functor_ext (map' := (fromKl adj).map) fun {a b} f => ?_
+  have h : R.map (map f) = (klForget (monadOf adj)).map f := eq_of_heq (map_heq down f)
+  refine (from_translation adj (map f)).trans ?_
+  rw [h]
+  refine congrArg (fun k => eps adj (L.obj b.of) ⊚ L.map k) ?_
+  show ((monadOf adj).join b.of ⊚ R.map (L.map f)) ⊚ (monadOf adj).ret a.of = f
+  exact (Category.assoc _ _ _).trans ((congrArg _ ((monadOf adj).ret_nat f)).trans
+    ((Category.assoc _ _ _).symm.trans ((congrArg (· ⊚ _) ((monadOf adj).join_ret b.of)).trans (Category.id_comp _))))
+
 -- #region to-em
 /-- From any adjunction into the algebras of its monad: `d` becomes the algebra `(R d, R ε)`. -/
 def toEM (adj : Adjunction L R) : Functor D (EM (monadOf adj)) where
@@ -187,6 +216,36 @@ def toEM (adj : Adjunction L R) : Functor D (EM (monadOf adj)) where
 example (adj : Adjunction L R) : (forgetT (monadOf adj)).comp (toEM adj) = R := rfl
 example (adj : Adjunction L R) : (toEM adj).comp L = freeT (monadOf adj) := rfl
 -- #endregion
+
+-- #region to-em-unique
+/-- And here: whatever satisfies the two conditions is `toEM adj`. -/
+theorem toEM_unique (adj : Adjunction L R) (K : Functor D (EM (monadOf adj)))
+    (down : (forgetT (monadOf adj)).comp K = R) (up : K.comp L = freeT (monadOf adj)) :
+    K = toEM adj
+-- #endregion
+  := by
+  obtain ⟨obj, map, i, c⟩ := K
+  obtain ⟨car, σ, l, rfl⟩ : ∃ (car : D → C) (σ : ∀ d, R.obj (L.obj (car d)) ⟶ car d)
+      (l : ∀ d, _), obj = fun d => ⟨⟨car d, σ d⟩, l d⟩ :=
+    ⟨fun d => (obj d).alg.carrier, fun d => (obj d).alg.act, fun d => (obj d).laws, rfl⟩
+  have o : car = R.obj := congrArg Functor.obj down
+  subst o
+  have arrows : ∀ {d d' : D} (h : d ⟶ d'), (map h).arrow = R.map h := fun h => eq_of_heq (map_heq down h)
+  have free : ∀ a, σ (L.obj a) = R.map (eps adj (L.obj a)) := fun a => by
+    have e := congrFun (congrArg Functor.obj up) a
+    injection e with e; injection e with _ e
+  have s : σ = fun d => R.map (eps adj d) := funext fun d => by
+    have square := (map (eps adj d)).comm
+    rw [arrows] at square
+    have square : R.map (eps adj d) ⊚ σ (L.obj (R.obj d)) = σ d ⊚ R.map (L.map (R.map (eps adj d))) := square
+    rw [free, ← R.map_comp, eps_natural adj (eps adj d), R.map_comp] at square
+    have undo : R.map (L.map (R.map (eps adj d))) ⊚ R.map (L.map (eta adj (R.obj d))) = 𝟙 _ := by
+      rw [← R.map_comp, ← L.map_comp, triangle_R, L.map_id, R.map_id]
+    have both := congrArg (· ⊚ R.map (L.map (eta adj (R.obj d)))) square
+    simp only [Category.assoc, undo, Category.comp_id] at both
+    exact both.symm
+  subst s
+  exact functor_ext (map' := (toEM adj).map) fun h => Algebra.Hom.ext (arrows h)
 end
 
 section
