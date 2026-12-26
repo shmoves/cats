@@ -164,13 +164,18 @@ def fromHom {P : Prof C} (α : NatTrans (homProf C) P) : End P :=
     simp only [Category.id_comp] at left
     exact right.symm.trans left⟩
 
-/-- An element of the end sends every arrow to an element of `P`. -/
+/-- An element of the end sends every arrow to an element of `P`. The calculation is that of `fromDiagonal` in 6.1. -/
 def toHom {P : Prof C} (x : End P) : NatTrans (homProf C) P :=
   Cats.III.L6_1.ofPair (P := homProf C) (fun a _ h => P.rmap h (x.1 a)) (by
     intro a a' b b' f g (h : a ⟶ b)
     show P.dimap (𝟙 a') (g ⊚ h ⊚ f) (x.1 a') = P.dimap f g (P.dimap (𝟙 a) h (x.1 a))
     have fit : P.dimap (𝟙 a') f (x.1 a') = P.dimap f (𝟙 a) (x.1 a) := x.2 f
-    sorry)
+    calc P.dimap (𝟙 a') (g ⊚ h ⊚ f) (x.1 a')
+        = P.dimap (𝟙 a') (g ⊚ h) (P.dimap (𝟙 a') f (x.1 a')) := by
+            rw [dimap_comp, Category.comp_id, Category.assoc]
+      _ = P.dimap (𝟙 a') (g ⊚ h) (P.dimap f (𝟙 a) (x.1 a)) := by rw [fit]
+      _ = P.dimap f g (P.dimap (𝟙 a) h (x.1 a)) := by
+            rw [dimap_comp, dimap_comp, Category.comp_id, Category.comp_id, Category.id_comp])
 
 /-- There and back: we get the same element of the end. -/
 theorem fromHom_toHom {P : Prof C} (x : End P) : fromHom (toHom x) = x := by
