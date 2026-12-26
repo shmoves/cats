@@ -7,16 +7,12 @@ open Cats Cats.I.L3_1 Cats.II.L3_1 Cats.III.L1_2
 
 universe u₁ v₁ u₂ v₂
 
--- #region only_two
-theorem only_two (α : NatTrans pairs (Functor.id Type)) : α = first ∨ α = second := by
-  -- every value is decided by one value at Bool
-  have key : ∀ (A : Type) (x y : A), α.app A (x, y) = cond (α.app Bool (false, true)) y x := by
-    intro A x y
-    have h := congrFun (α.naturality (A := Bool) (B := A) (fun b => cond b y x)) (false, true)
-    exact h.symm
-  cases h : α.app Bool (false, true) with
-  | false => left; apply NatTrans.ext; intro A; funext ⟨x, y⟩; rw [key, h]; rfl
-  | true => right; apply NatTrans.ext; intro A; funext ⟨x, y⟩; rw [key, h]; rfl
+-- #region out_of_sum
+theorem handlers_handle {J X : Type} {A : J → Type} (h : (j : J) → A j → X) :
+    handlers (handle h) = h := rfl
+
+theorem handle_handlers {J X : Type} {A : J → Type} (g : (j : J) × A j → X) :
+    handle (handlers g) = g := rfl
 -- #endregion
 
 -- #region ran_order

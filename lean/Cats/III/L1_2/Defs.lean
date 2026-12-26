@@ -4,6 +4,7 @@ Pullbacks are in `Cats/II/L3_1/Defs.lean`, relations in `Cats/I/L9_2/Defs.lean`,
 -/
 import Cats.Limits
 import Cats.Horizontal
+import Cats.Adjunction
 import Cats.I.L3_1.Defs
 import Cats.I.L9_2.Defs
 import Cats.II.L3_1.Defs
@@ -32,21 +33,14 @@ def both : Tuple
   | .two => fun (x, y) => x && y
 -- #endregion
 
--- #region pairs
-/-- `A ↦ A × A`. An arrow acts on both halves. -/
-def pairs : Functor Type Type where
-  obj A := A × A
-  map f := fun (x, y) => (f x, f y)
-  map_id _ := rfl
-  map_comp _ _ := rfl
+-- #region handlers
+/-- One handler for each index, used as one function on the sum. -/
+def handle {J X : Type} {A : J → Type} (h : (j : J) → A j → X) : (j : J) × A j → X :=
+  fun ⟨j, x⟩ => h j x
 
-def first : NatTrans pairs (Functor.id Type) where
-  app _ := fun (x, _) => x
-  naturality _ := rfl
-
-def second : NatTrans pairs (Functor.id Type) where
-  app _ := fun (_, y) => y
-  naturality _ := rfl
+/-- And back: the handler for `j` is the function, used on values with the tag `j`. -/
+def handlers {J X : Type} {A : J → Type} (g : (j : J) × A j → X) : (j : J) → A j → X :=
+  fun j x => g ⟨j, x⟩
 -- #endregion
 
 -- #region size
@@ -70,6 +64,37 @@ structure IsRan (K : Functor I A) (D : Functor I C) (R : Functor A C)
   unique : ∀ {G : Functor A C} (σ τ : NatTrans G R),
     ε.vcomp (whiskerRight σ K) = ε.vcomp (whiskerRight τ K) → σ = τ
 -- #endregion
+end
+
+section
+variable {C : Type u₁} [Category.{u₁, v₁} C] {D : Type u₂} [Category.{u₂, v₂} D]
+  {E : Type u₃} [Category.{u₃, v₃} E]
+
+/-- Along a right adjoint `R`, the right Kan extension of `F` is `F ∘ L`.
+`F = Id` gives the left adjoint, `F = R` the monad `R ∘ L`. -/
+theorem ran_along_right {L : Functor C D} {R : Functor D C} (adj : Adjunction L R) (F : Functor D E) :
+    IsRan R F (F.comp L) (whiskerLeft F adj.counit) where
+  factor {G} α := by
+    refine ⟨(whiskerRight α L).vcomp (whiskerLeft G adj.unit), NatTrans.ext fun d => ?_⟩
+    exact (Category.assoc _ _ _).symm.trans <|
+      (congrArg (· ⊚ G.map (adj.unit.app (R.obj d))) (α.naturality (adj.counit.app d))).trans <|  -- α is natural
+      (Category.assoc _ _ _).trans <|
+      (congrArg (α.app d ⊚ ·) ((G.map_comp _ _).symm.trans
+        ((congrArg G.map (adj.triangle_right d)).trans (G.map_id _)))).trans <|                  -- a triangle
+      Category.comp_id _
+  unique {G} σ τ e := by
+    -- `ρ` can be computed from `(F ⋆ ε) · (ρ ⋆ R)`, so it is determined by it
+    have back : ∀ (ρ : NatTrans G (F.comp L)) (c : C),
+        ((whiskerLeft F adj.counit).vcomp (whiskerRight ρ R)).app (L.obj c) ⊚ G.map (adj.unit.app c)
+          = ρ.app c := fun ρ c =>
+      (Category.assoc _ _ _).trans <|
+      (congrArg (F.map (adj.counit.app (L.obj c)) ⊚ ·) (ρ.naturality (adj.unit.app c)).symm).trans <|
+      (Category.assoc _ _ _).symm.trans <|
+      (congrArg (· ⊚ ρ.app c) ((F.map_comp _ _).symm.trans
+        ((congrArg F.map (adj.triangle_left c)).trans (F.map_id _)))).trans <|                   -- the other triangle
+      Category.id_comp _
+    exact NatTrans.ext fun c => (back σ c).symm.trans
+      ((congrArg (fun ν => ν.app (L.obj c) ⊚ G.map (adj.unit.app c)) e).trans (back τ c))
 end
 
 -- #region point

@@ -17,8 +17,13 @@ open Cats Cats.I.L3_1 Cats.II.L3_1 Cats.III.L1_2
 
 universe u₁ v₁ u₂ v₂
 
--- #region only_two
-theorem only_two (α : NatTrans pairs (Functor.id Type)) : α = first ∨ α = second := by
+-- #region out_of_sum
+theorem handlers_handle {J X : Type} {A : J → Type} (h : (j : J) → A j → X) :
+    handlers (handle h) = h := by
+  sorry
+
+theorem handle_handlers {J X : Type} {A : J → Type} (g : (j : J) × A j → X) :
+    handle (handlers g) = g := by
   sorry
 -- #endregion
 
