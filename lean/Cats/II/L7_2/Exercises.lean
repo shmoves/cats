@@ -32,13 +32,16 @@ theorem one_counit (w w' : ComonadOn W) (same : ∀ A, del w A = del w' A) (A : 
 -- #endregion
 
 -- #region extend_laws
-theorem extend_eps (w : ComonadOn W) (A : C) : extend w (eps w A) = 𝟙 (W.obj A) := by
+theorem extend_eps (w : ComonadOn W) (A : C) :
+    extend w (eps w A) = 𝟙 (W.obj A) := by
   sorry
 
-theorem eps_extend (w : ComonadOn W) {A B : C} (f : W.obj A ⟶ B) : eps w B ⊚ extend w f = f := by
+theorem eps_extend (w : ComonadOn W) {A B : C} (f : W.obj A ⟶ B) :
+    eps w B ⊚ extend w f = f := by
   sorry
 
-theorem extend_extend (w : ComonadOn W) {A B X : C} (g : W.obj B ⟶ X) (f : W.obj A ⟶ B) :
+theorem extend_extend (w : ComonadOn W) {A B X : C}
+    (g : W.obj B ⟶ X) (f : W.obj A ⟶ B) :
     extend w (coAfter w g f) = extend w g ⊚ extend w f := by
   sorry
 -- #endregion
@@ -46,8 +49,11 @@ end
 
 -- #region down_comonad
 def downComonad : ComonadOn down3 where
-  extract   := { app := fun n => ⟨show 3 * (n.val / 3) ≤ n.val by sorry⟩,                 naturality := fun _ => rfl }
-  duplicate := { app := fun n => ⟨show 3 * (n.val / 3) ≤ 3 * (3 * (n.val / 3) / 3) by sorry⟩, naturality := fun _ => rfl }
+  extract   := { app := fun n => ⟨show 3 * (n.val / 3) ≤ n.val by sorry⟩
+                 naturality := fun _ => rfl }
+  duplicate := { app := fun n =>
+                   ⟨show 3 * (n.val / 3) ≤ 3 * (3 * (n.val / 3) / 3) by sorry⟩
+                 naturality := fun _ => rfl }
   counit_left _  := sorry
   counit_right _ := sorry
   coassoc _      := sorry
@@ -56,7 +62,8 @@ def downComonad : ComonadOn down3 where
 /-! ### Comonoids -/
 
 -- #region copy_then_apply
-theorem copy_then_apply {M N : Type} (h : M → N) : cross h h ∘ (copy M).δ = (copy N).δ ∘ h := by
+theorem copy_then_apply {M N : Type} (h : M → N) :
+    cross h h ∘ (copy M).δ = (copy N).δ ∘ h := by
   sorry
 -- #endregion
 
@@ -68,7 +75,7 @@ theorem only_empty {M : Type} (m : ComonoidObj sums M) (x : M) : False := by
 /-! ### Stores -/
 
 -- #region rules
-/-- By how much is this entry larger than the one before? Place 0 has no entry before it. -/
+/-- By how much is this entry larger than the one before? At place 0: 0. -/
 def rise (w : Store Nat Int) : Int := sorry
 
 /-- The largest entry up to the position. -/
@@ -87,7 +94,8 @@ theorem fromHere_extract {A : Type} (w : Store Nat A) :
   sorry
 
 theorem fromHere_duplicate {A : Type} (w : Store Nat A) :
-    streamComonad.duplicate.app A (fromHere w) = fromHere (Store.map fromHere w.duplicate) := by
+    streamComonad.duplicate.app A (fromHere w)
+      = fromHere (Store.map fromHere w.duplicate) := by
   sorry
 -- #endregion
 
@@ -101,8 +109,8 @@ def step (u : Cell → Bool) : Cell → Bool := sorry
 -- Remove the comment signs when you are done.
 -- #guard picture (step (three 2)) == [".....", "..#..", "..#..", "..#..", "....."]
 -- #guard picture (step (step (three 2))) == picture (three 2)
--- #guard picture (step (three 0)) == ["..#..", "..#..", ".....", ".....", "....."]     -- at the wall
--- #guard picture (step (step (three 0))) == [".....", ".....", ".....", ".....", "....."]
+-- #guard picture (step (three 0)) == ["..#..", "..#..", ".....", ".....", "....."]
+-- #guard picture (step (step (three 0))) == picture fun _ => false
 -- #endregion
 
 end Cats.II.L7_2.Exercises

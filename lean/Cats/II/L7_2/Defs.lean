@@ -3,7 +3,8 @@ Lecture II 7.2: comonads categorically, comonoids, and the store comonad.
 Definitions used by the chapter and the exercises.
 `ComonadOn` is in `Cats/Algebra.lean`, `Adjunction` in `Cats/Adjunction.lean`,
 monads in `Cats/I/L10_1`, monoid objects in `Cats/I/L10_2`, the currying adjunction in
-`Cats/II/L6_1`, and the monad of an adjunction in `Cats/II/L6_2`.
+`Cats/II/L6_1`, the monad of an adjunction in `Cats/II/L6_2`, and the comonads of programs in
+`Cats/II/L7_1`.
 -/
 import Cats.Adjunction
 import Cats.Algebra
@@ -13,6 +14,8 @@ import Cats.II.L2_1.Defs
 import Cats.II.L5_2.Defs
 import Cats.II.L6_1.Defs
 import Cats.II.L6_2.Defs
+import Cats.II.L7_1.Defs
+import Cats.II.L7_1.Solutions
 namespace Cats.II.L7_2
 open Cats
 open Cats.I.L7_2 (Tensor)
@@ -22,6 +25,8 @@ open Cats.II.L2_1 (opF)
 open Cats.II.L5_2 (eta eta_natural triangle_L triangle_R)
 open Cats.II.L6_1 (times power curryAdjunction)
 open Cats.II.L6_2 (monadOf)
+open Cats.II.L7_1 (DupComonad)
+open Cats.II.L7_1.Solutions (nonEmptyComonad)
 
 universe u v u₁ v₁ u₂ v₂
 
@@ -53,84 +58,62 @@ def extend (w : ComonadOn W) {A B : C} (f : W.obj A ⟶ B) : W.obj A ⟶ W.obj B
   W.map f ⊚ del w A
 
 /-- Composition of co-Kleisli arrows, "g after f". -/
-def coAfter (w : ComonadOn W) {A B X : C} (g : W.obj B ⟶ X) (f : W.obj A ⟶ B) : W.obj A ⟶ X :=
+def coAfter (w : ComonadOn W) {A B X : C} (g : W.obj B ⟶ X) (f : W.obj A ⟶ B) :
+    W.obj A ⟶ X :=
   g ⊚ extend w f
 -- #endregion
 end
 
-/-! ## Running example: lists with at least one entry -/
+/-! ## The comonads of Lecture 7.1 -/
 
--- #region ne
-/-- A list with at least one entry. -/
-inductive NE (A : Type) where
-  | one  : A → NE A
-  | more : A → NE A → NE A
-deriving BEq, Repr
+-- #region from-programs
+/-- The functor in a `DupComonad` of Lecture 7.1. -/
+def functorOf {W : Type → Type} (D : DupComonad W) : Functor Type Type where
+  obj := W
+  map := D.map
+  map_id _ := funext D.map_id
+  map_comp g f := funext (D.map_comp g f)
 
-namespace NE
-variable {A B : Type}
-
-def map (f : A → B) : NE A → NE B
-  | one a      => one (f a)
-  | more a as  => more (f a) (map f as)
-
-/-- `ε`: the first entry. There always is one. -/
-def head : NE A → A
-  | one a    => a
-  | more a _ => a
-
-/-- `δ`: the list from every position on. `[1, 2, 3]` becomes `[[1, 2, 3], [2, 3], [3]]`. -/
-def tails : NE A → NE (NE A)
-  | one a     => one (one a)
-  | more a as => more (more a as) (tails as)
-end NE
+/-- From values to arrows: each law becomes an equation between functions. -/
+def toArrows {W : Type → Type} (D : DupComonad W) : ComonadOn (functorOf D) where
+  extract := { app := fun _ => D.extract
+               naturality := fun f => funext fun w => (D.extract_map f w).symm }
+  duplicate := { app := fun _ => D.duplicate
+                 naturality := fun f => funext fun w => (D.duplicate_map f w).symm }
+  counit_left _ := funext D.extract_duplicate
+  counit_right _ := funext D.map_extract_duplicate
+  coassoc _ := funext D.duplicate_duplicate
 -- #endregion
 
--- #region ne-tests
-def oneTwoThree : NE Nat := .more 1 (.more 2 (.one 3))
+-- #region to-programs
+/-- Back again: use each equation between functions at one value `w`. -/
+def toPrograms {W : Functor Type Type} (c : ComonadOn W) : DupComonad W.obj where
+  map := W.map
+  map_id w := congrFun (W.map_id _) w
+  map_comp g f w := congrFun (W.map_comp g f) w
+  extract := fun {A} => c.extract.app A
+  duplicate := fun {A} => c.duplicate.app A
+  extract_map f w := (congrFun (c.extract.naturality f) w).symm
+  duplicate_map f w := (congrFun (c.duplicate.naturality f) w).symm
+  extract_duplicate w := congrFun (c.counit_left _) w
+  map_extract_duplicate w := congrFun (c.counit_right _) w
+  duplicate_duplicate w := congrFun (c.coassoc _) w
 
-#guard oneTwoThree.head == 1
-#guard oneTwoThree.tails == .more (.more 1 (.more 2 (.one 3))) (.more (.more 2 (.one 3)) (.one (.one 3)))
+theorem programs_round_trip {W : Type → Type} (D : DupComonad W) :
+    toPrograms (toArrows D) = D := rfl
+theorem arrows_round_trip {W : Functor Type Type} (c : ComonadOn W) :
+    toArrows (toPrograms c) = c := rfl
 -- #endregion
 
-namespace NE
-variable {A B : Type}
-
-theorem map_tails (f : A → B) (xs : NE A) : map (map f) (tails xs) = tails (map f xs) := by
-  induction xs with
-  | one a => rfl
-  | more a as ih => show more _ _ = more _ _; rw [ih]; rfl
-
-theorem head_tails (xs : NE A) : head (tails xs) = xs := by cases xs <;> rfl
-
-theorem map_head_tails (xs : NE A) : map head (tails xs) = xs := by
-  induction xs with
-  | one a => rfl
-  | more a as ih => show more a _ = more a as; rw [ih]
-
-theorem tails_tails (xs : NE A) : tails (tails xs) = map tails (tails xs) := by
-  induction xs with
-  | one a => rfl
-  | more a as ih => show more _ _ = more _ _; rw [ih]; rfl
-end NE
+-- #region same-extend
+/-- And `extend` means the same in both chapters. -/
+example {W : Type → Type} (D : DupComonad W) {A B : Type} (f : W A → B) :
+    extend (toArrows D) (A := A) (B := B) f = D.toExtend.extend f := rfl
+-- #endregion
 
 -- #region ne-comonad
-def neF : Functor Type Type where
-  obj := NE
-  map := NE.map
-  map_id A := by funext xs; induction xs with
-    | one a => rfl
-    | more a as ih => exact congrArg (NE.more a) ih
-  map_comp g f := by funext xs; induction xs with
-    | one a => rfl
-    | more a as ih => exact congrArg (NE.more (g (f a))) ih
-
-def neComonad : ComonadOn neF where
-  extract   := { app := fun _ => NE.head,  naturality := fun f => funext fun xs => by cases xs <;> rfl }
-  duplicate := { app := fun _ => NE.tails, naturality := fun f => funext (NE.map_tails f) }
-  counit_left  _ := funext NE.head_tails          -- [1,2,3] ↦ [[1,2,3],[2,3],[3]] ↦ [1,2,3]
-  counit_right _ := funext NE.map_head_tails      -- [1,2,3] ↦ [[1,2,3],[2,3],[3]] ↦ [1, 2, 3]
-  coassoc      _ := funext NE.tails_tails
+/-- Lists with at least one entry, from the exercise of Lecture 7.1. -/
+def neComonad : ComonadOn (functorOf nonEmptyComonad) := toArrows nonEmptyComonad
 -- #endregion
 
 /-! ## A comonad on C is a monad on the opposite category -/
@@ -141,10 +124,11 @@ variable {C : Type u} [Category.{u, v} C]
 -- #region op-monad
 variable {W : Functor C C}
 
-/-- A comonad on `C` gives a monad on `Op C`. Nothing is computed: every field is handed over. -/
+/-- A comonad on `C` gives a monad on `Op C`. Every field is only handed over. -/
 def toOp (w : ComonadOn W) : MonadOn (opF W) where
   η := { app := fun A => w.extract.app A.unop
-         naturality := fun f => (w.extract.naturality f).symm }     -- the square, read from the other end
+         -- the square, read from the other end
+         naturality := fun f => (w.extract.naturality f).symm }
   μ := { app := fun A => w.duplicate.app A.unop
          naturality := fun f => (w.duplicate.naturality f).symm }
   left_unit  A := w.counit_left A.unop
@@ -154,9 +138,11 @@ def toOp (w : ComonadOn W) : MonadOn (opF W) where
 /-- And a monad on `Op C`, of this form, gives a comonad on `C`. -/
 def ofOp (m : MonadOn (opF W)) : ComonadOn W where
   extract   := { app := fun A => m.η.app ⟨A⟩
-                 naturality := fun {A B} f => (m.η.naturality (A := ⟨B⟩) (B := ⟨A⟩) f).symm }
+                 naturality := fun {A B} f =>
+                   (m.η.naturality (A := ⟨B⟩) (B := ⟨A⟩) f).symm }
   duplicate := { app := fun A => m.μ.app ⟨A⟩
-                 naturality := fun {A B} f => (m.μ.naturality (A := ⟨B⟩) (B := ⟨A⟩) f).symm }
+                 naturality := fun {A B} f =>
+                   (m.μ.naturality (A := ⟨B⟩) (B := ⟨A⟩) f).symm }
   counit_left  A := m.left_unit ⟨A⟩
   counit_right A := m.right_unit ⟨A⟩
   coassoc      A := m.assoc ⟨A⟩
@@ -169,7 +155,7 @@ end
 /-! ## Comonoids -/
 
 -- #region set-comonoid
-/-- A comonoid on a type, with pairs as tensor. `lam`, `rho` and `alpha` are those of Lecture I 10.2. -/
+/-- A comonoid on a type, with pairs as tensor. -/
 structure SetComonoid (M : Type) where
   δ : M → M × M
   ε : M → Unit
@@ -247,15 +233,19 @@ theorem coassoc_r (δ : NatTrans W (W.comp W)) (A : C) :
 
 -- #region comonad-comonoid
 /-- Equal natural transformations have equal components. -/
-theorem at_ {F G : Functor C C} {α β : NatTrans F G} (h : α = β) (A : C) : α.app A = β.app A := by rw [h]
+theorem at_ {F G : Functor C C} {α β : NatTrans F G} (h : α = β) (A : C) :
+    α.app A = β.app A := by rw [h]
 
-/-- A comonad is a comonoid in the category of endofunctors, with composition as tensor … -/
+/-- A comonad is a comonoid in the endofunctors, with composition as tensor … -/
 def toComonoid (w : ComonadOn W) : ComonoidObj (endo C) W where
   δ := w.duplicate
   ε := w.extract
-  left    := NatTrans.ext fun A => (left_at w.extract w.duplicate A).trans (w.counit_left A)
-  right   := NatTrans.ext fun A => (right_at w.extract w.duplicate A).trans (w.counit_right A)
-  coassoc := NatTrans.ext fun A => (coassoc_l _ A).trans ((w.coassoc A).trans (coassoc_r _ A).symm)
+  left    := NatTrans.ext fun A =>
+    (left_at w.extract w.duplicate A).trans (w.counit_left A)
+  right   := NatTrans.ext fun A =>
+    (right_at w.extract w.duplicate A).trans (w.counit_right A)
+  coassoc := NatTrans.ext fun A =>
+    (coassoc_l _ A).trans ((w.coassoc A).trans (coassoc_r _ A).symm)
 
 /-- … and such a comonoid is a comonad. -/
 def ofComonoid (m : ComonoidObj (endo C) W) : ComonadOn W where
@@ -263,7 +253,8 @@ def ofComonoid (m : ComonoidObj (endo C) W) : ComonadOn W where
   duplicate := m.δ
   counit_left  A := (left_at m.ε m.δ A).symm.trans (at_ m.left A)
   counit_right A := (right_at m.ε m.δ A).symm.trans (at_ m.right A)
-  coassoc      A := (coassoc_l _ A).symm.trans ((at_ m.coassoc A).trans (coassoc_r _ A))
+  coassoc      A :=
+    (coassoc_l _ A).symm.trans ((at_ m.coassoc A).trans (coassoc_r _ A))
 -- #endregion
 
 theorem sentence_round_trip (w : ComonadOn W) : ofComonoid (toComonoid w) = w := rfl
@@ -277,32 +268,33 @@ variable {C : Type u₁} [Category.{u₁, v₁} C] {D : Type u₂} [Category.{u�
   {L : Functor D C} {R : Functor C D}
 
 -- #region comonad-of
-/-- Every adjunction `L ⊣ R` gives a comonad on the source of `R`. Its functor is `L` after `R`. -/
+/-- Every adjunction `L ⊣ R` gives a comonad on the source of `R`: `L` after `R`. -/
 def comonadOf (adj : Adjunction L R) : ComonadOn (L.comp R) where
-  extract := adj.counit                                       -- ε is there already
-  duplicate :=                                                -- δ = L η R
+  extract := adj.counit                     -- ε is there already
+  duplicate :=                              -- δ = L η R
     { app := fun c => L.map (eta adj (R.obj c))
       naturality := fun {c c'} h =>
         calc L.map (R.map (L.map (R.map h))) ⊚ L.map (eta adj (R.obj c))
           _ = L.map (R.map (L.map (R.map h)) ⊚ eta adj (R.obj c)) := (L.map_comp _ _).symm
           _ = L.map (eta adj (R.obj c') ⊚ R.map h) := by rw [eta_natural]
           _ = L.map (eta adj (R.obj c')) ⊚ L.map (R.map h) := L.map_comp _ _ }
-  counit_left c := triangle_L adj (R.obj c)                   -- the first triangle, at R c
-  counit_right c :=                                           -- the second triangle, under L
+  counit_left c := triangle_L adj (R.obj c) -- the first triangle, at R c
+  counit_right c :=                         -- the second triangle, under L
     calc L.map (R.map (L5_2.eps adj c)) ⊚ L.map (eta adj (R.obj c))
       _ = L.map (R.map (L5_2.eps adj c) ⊚ eta adj (R.obj c)) := (L.map_comp _ _).symm
       _ = L.map (𝟙 (R.obj c)) := by rw [triangle_R]
       _ = 𝟙 (L.obj (R.obj c)) := L.map_id _
-  coassoc c :=                                                -- naturality of η, at an arrow that is itself η
+  coassoc c :=                              -- naturality of η, at the arrow n = η
     let n := eta adj (R.obj c)
     calc L.map (eta adj (R.obj (L.obj (R.obj c)))) ⊚ L.map n
       _ = L.map (eta adj (R.obj (L.obj (R.obj c))) ⊚ n) := (L.map_comp _ _).symm
-      _ = L.map (R.map (L.map n) ⊚ n) := congrArg (fun k => L.map k) (eta_natural adj n).symm
+      _ = L.map (R.map (L.map n) ⊚ n) :=
+            congrArg (fun k => L.map k) (eta_natural adj n).symm
       _ = L.map (R.map (L.map n)) ⊚ L.map n := L.map_comp _ _
 -- #endregion
 
 -- #region op-adjunction
-/-- Turn everything round: the functors keep their direction, and they exchange their roles.
+/-- Turn everything round: the functors keep their direction and exchange their roles.
 The counit has become the unit, and the unit the counit. -/
 def opAdj (adj : Adjunction L R) : Adjunction (opF R) (opF L) where
   unit   := { app := fun c => adj.counit.app c.unop
@@ -328,23 +320,27 @@ def map (f : A → B) : Store S A → Store S B := fun (u, s) => (fun t => f (u 
 /-- Read the entry at the position. -/
 def extract : Store S A → A := fun (u, s) => u s
 
-/-- A table of stores: at place `t` stands the same table with the position moved to `t`. -/
-def duplicate : Store S A → Store S (Store S A) := fun (u, s) => (fun t => (u, t), s)
+/-- A table of stores: at place `t` stands the same table with the position `t`. -/
+def duplicate : Store S A → Store S (Store S A) :=
+  fun (u, s) => (fun t => (u, t), s)
 
 /-- Use the rule `f` at every place of the old table. The position stays. -/
-def extend (f : Store S A → B) : Store S A → Store S B := fun (u, s) => (fun t => f (u, t), s)
+def extend (f : Store S A → B) : Store S A → Store S B :=
+  fun (u, s) => (fun t => f (u, t), s)
 end Store
 -- #endregion
 
 -- #region store-comonad
-def storeComonad (S : Type) : ComonadOn ((times S).comp (power S)) := comonadOf (curryAdjunction S)
+def storeComonad (S : Type) : ComonadOn ((times S).comp (power S)) :=
+  comonadOf (curryAdjunction S)
 
 variable (S A B : Type)
 example : ((times S).comp (power S)).obj A = Store S A := rfl
 example : (storeComonad S).extract.app A = @Store.extract S A := rfl
 example : (storeComonad S).duplicate.app A = @Store.duplicate S A := rfl
 example (f : A → B) : ((times S).comp (power S)).map f = @Store.map S A B f := rfl
-example (f : Store S A → B) : L7_2.extend (storeComonad S) (B := B) f = Store.extend f := rfl
+example (f : Store S A → B) :
+    L7_2.extend (storeComonad S) (B := B) f = Store.extend f := rfl
 -- #endregion
 
 -- #region state-too
@@ -380,7 +376,7 @@ def peek {S A : Type} (t : S) : Store S A → A := fun (u, _) => u t
 -- #endregion
 
 -- #region below-top
-/-- How far below the warmest day is this day? It needs the entry *and* the whole table. -/
+/-- How far below the warmest day is this day? It needs the whole table. -/
 def belowTop (w : Store Day Nat) : Nat :=
   max (peek .mon w) (max (peek .tue w) (peek .wed w)) - w.extract
 
@@ -402,7 +398,8 @@ def roads : Town → List Town
   | .e => [.d]
 
 /-- The town knows the news if it did before, or if a neighbour did. -/
-def heard (w : Store Town Bool) : Bool := w.extract || (roads (pos w)).any fun t => peek t w
+def heard (w : Store Town Bool) : Bool :=
+  w.extract || (roads (pos w)).any fun t => peek t w
 
 def start : Store Town Bool := (fun t => t == .a, .a)
 def who (w : Store Town Bool) : List Town := [Town.a, .b, .c, .d, .e].filter w.1
@@ -413,12 +410,14 @@ def who (w : Store Town Bool) : List Town := [Town.a, .b, .c, .d, .e].filter w.1
 -- #endregion
 
 -- #region board
-/-- A cell of a board with 5 rows and 5 columns. Beyond the edge there is nothing. -/
+/-- A cell of a board with 5 rows and 5 columns. Beyond the edge is nothing. -/
 abbrev Cell := Fin 5 × Fin 5
 
-def cells : List Cell := (List.finRange 5).flatMap fun r => (List.finRange 5).map fun c => (r, c)
+def cells : List Cell :=
+  (List.finRange 5).flatMap fun r => (List.finRange 5).map fun c => (r, c)
 
-/-- The cells that touch `p`, also at a corner. Eight in the middle, three in a corner of the board. -/
+/-- The cells that touch `p`, also diagonally:
+eight in the middle, three in a corner of the board. -/
 def touching (p : Cell) : List Cell :=
   cells.filter fun q => q != p && q.1.val ≤ p.1.val + 1 && p.1.val ≤ q.1.val + 1
                              && q.2.val ≤ p.2.val + 1 && p.2.val ≤ q.2.val + 1
@@ -429,7 +428,8 @@ def picture (u : Cell → Bool) : List String :=
     String.ofList ((List.finRange 5).map fun c => if u (r, c) then '#' else '.')
 
 /-- Three living cells next to each other, in the row `r`. -/
-def three (r : Fin 5) : Cell → Bool := fun p => p.1 == r && 1 ≤ p.2.val && p.2.val ≤ 3
+def three (r : Fin 5) : Cell → Bool :=
+  fun p => p.1 == r && 1 ≤ p.2.val && p.2.val ≤ 3
 
 #guard picture (three 2) == [".....", ".....", ".###.", ".....", "....."]
 #guard picture (three 0) == [".###.", ".....", ".....", ".....", "....."]
@@ -450,15 +450,8 @@ def down3 : Functor Num Num where
 -- #endregion
 
 -- #region stream
-/-- A stream as a function from its positions. `ε` reads place 0, and `δ` shifts. -/
-def streamF : Functor Type Type := power Nat
-
-def streamComonad : ComonadOn streamF where
-  extract   := { app := fun _ => fun u => u 0, naturality := fun _ => rfl }
-  duplicate := { app := fun _ => fun u n m => u (n + m), naturality := fun _ => rfl }
-  counit_left _ := by funext u m; exact congrArg u (Nat.zero_add m)
-  counit_right _ := rfl
-  coassoc _ := by funext u k n m; exact congrArg u (Nat.add_assoc k n m)
+/-- The streams of Lecture 7.1, with arrows: `ε` reads place 0, and `δ` shifts. -/
+def streamComonad : ComonadOn (functorOf L7_1.streamComonad) := toArrows L7_1.streamComonad
 
 /-- The rest of the table, from the position on. -/
 def fromHere {A : Type} : Store Nat A → (Nat → A) := fun (u, s) => fun n => u (s + n)

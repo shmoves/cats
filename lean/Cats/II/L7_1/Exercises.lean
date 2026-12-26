@@ -21,13 +21,14 @@ Tactics that are enough for this file:
 -/
 import Cats.II.L7_1.Defs
 namespace Cats.II.L7_1.Exercises
-open Cats Cats.II.L7_1
+open Cats Cats.II.L4_1 Cats.II.L7_1
 
 /-! ### Three presentations -/
 
 -- #region from_cofish
 /-- Extend, if only the co-fish is given. -/
-def extendOf {W : Type → Type} (C : CofishComonad W) {A B : Type} (f : W A → B) : W A → W B :=
+def extendOf {W : Type → Type} (C : CofishComonad W) {A B : Type}
+    (f : W A → B) : W A → W B :=
   sorry
 
 theorem extract_extendOf {W : Type → Type} (C : CofishComonad W) {A B : Type}
@@ -35,7 +36,8 @@ theorem extract_extendOf {W : Type → Type} (C : CofishComonad W) {A B : Type}
   sorry
 
 theorem cofish_from_extendOf {W : Type → Type} (C : CofishComonad W) {A B X : Type}
-    (f : W A → B) (g : W B → X) : (fun w => g (extendOf C f w)) = C.cofish f g := by
+    (f : W A → B) (g : W B → X) :
+    (fun w => g (extendOf C f w)) = C.cofish f g := by
   sorry
 -- #endregion
 
@@ -56,7 +58,8 @@ theorem extend_keeps_shape {W : Type → Type} (D : DupComonad W) {A B : Type}
 def withEnv {E E' A B : Type} (h : E → E') (f : Env E' A → B) : Env E A → B :=
   sorry
 
-theorem withEnv_cofish {E E' A B C : Type} (h : E → E') (f : Env E' A → B) (g : Env E' B → C) :
+theorem withEnv_cofish {E E' A B C : Type} (h : E → E')
+    (f : Env E' A → B) (g : Env E' B → C) :
     withEnv h (Env.cofish f g) = Env.cofish (withEnv h f) (withEnv h g) := by
   sorry
 -- #endregion
@@ -99,23 +102,13 @@ def tails {A : Type} : NonEmpty A → NonEmpty (NonEmpty A) :=
 theorem head_tails {A : Type} (w : NonEmpty A) : (tails w).head = w := by
   sorry
 
-theorem map_head_tails {A : Type} (w : NonEmpty A) : (tails w).map NonEmpty.head = w := by
+theorem map_head_tails {A : Type} (w : NonEmpty A) :
+    (tails w).map NonEmpty.head = w := by
   sorry
 
-theorem tails_tails {A : Type} (w : NonEmpty A) : tails (tails w) = (tails w).map tails := by
+theorem tails_tails {A : Type} (w : NonEmpty A) :
+    tails (tails w) = (tails w).map tails := by
   sorry
--- #endregion
-
--- #region life
-/-- A living cell stays alive with 2 or 3 living neighbours. A dead one comes alive with 3. -/
-def life (w : Int × Int → Bool) : Bool :=
-  sorry
-
-def nextLife : (Int × Int → Bool) → (Int × Int → Bool) := (movesComonad plane).toExtend.extend life
-
--- When `life` is finished, remove the `--` in front of the next two lines.
--- #eval [(0, -1), (0, 0), (0, 1)].map (nextLife blinker)     -- all three should be alive
--- #eval [(-1, 0), (1, 0)].map (nextLife blinker)             -- both should be dead
 -- #endregion
 
 /-! ### Which functors, and how many -/
@@ -123,7 +116,8 @@ def nextLife : (Int × Int → Bool) → (Int × Int → Bool) := (movesComonad 
 -- #region moves_back
 /-- Every comonad on `A ↦ (E → A)` comes from a monoid of moves. -/
 def movesOf {E : Type} (D : DupComonad (fun A => E → A))
-    (same : ∀ {A B : Type} (f : A → B) (w : E → A), D.map f w = fun x => f (w x)) : Moves E :=
+    (same : ∀ {A B : Type} (f : A → B) (w : E → A),
+      D.map f w = fun x => f (w x)) : Moves E :=
   sorry
 -- #endregion
 

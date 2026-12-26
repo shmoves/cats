@@ -3,25 +3,28 @@ Lecture II 7.1: solutions. Try `Exercises.lean` first.
 -/
 import Cats.II.L7_1.Defs
 namespace Cats.II.L7_1.Solutions
-open Cats Cats.II.L7_1
+open Cats Cats.II.L4_1 Cats.II.L7_1
 
 /-! ### Three presentations -/
 
 -- #region from_cofish
 /-- Extend, if only the co-fish is given. -/
-def extendOf {W : Type → Type} (C : CofishComonad W) {A B : Type} (f : W A → B) : W A → W B :=
+def extendOf {W : Type → Type} (C : CofishComonad W) {A B : Type}
+    (f : W A → B) : W A → W B :=
   C.cofish f (fun v => v)
 
 theorem extract_extendOf {W : Type → Type} (C : CofishComonad W) {A B : Type}
     (f : W A → B) (w : W A) : C.extract (extendOf C f w) = f w := by
-  have h : C.cofish f (fun v => C.extract v) = fun w => C.extract (C.cofish f (fun v => v) w) :=
+  have h : C.cofish f (fun v => C.extract v) =
+      fun w => C.extract (C.cofish f (fun v => v) w) :=
     C.cofish_post f (fun v => v) C.extract
   calc C.extract (extendOf C f w)
     _ = C.cofish f C.extract w := (congrFun h w).symm
     _ = f w                    := congrFun (C.cofish_extract f) w
 
 theorem cofish_from_extendOf {W : Type → Type} (C : CofishComonad W) {A B X : Type}
-    (f : W A → B) (g : W B → X) : (fun w => g (extendOf C f w)) = C.cofish f g :=
+    (f : W A → B) (g : W B → X) :
+    (fun w => g (extendOf C f w)) = C.cofish f g :=
   (C.cofish_post f (fun v => v) g).symm
 -- #endregion
 
@@ -33,9 +36,10 @@ def shape {W : Type → Type} (D : DupComonad W) {A : Type} (w : W A) : W Unit :
 theorem extend_keeps_shape {W : Type → Type} (D : DupComonad W) {A B : Type}
     (f : W A → B) (w : W A) : shape D (D.toExtend.extend f w) = shape D w := by
   calc D.map (fun _ => ()) (D.map f (D.duplicate w))
-    _ = D.map (fun _ => ()) (D.duplicate w)                 := by rw [← D.map_comp]
-    _ = D.map (fun _ => ()) (D.map D.extract (D.duplicate w)) := by rw [← D.map_comp]
-    _ = D.map (fun _ => ()) w                               := by rw [D.map_extract_duplicate]
+    _ = D.map (fun _ => ()) (D.duplicate w) := by rw [← D.map_comp]
+    _ = D.map (fun _ => ()) (D.map D.extract (D.duplicate w)) := by
+          rw [← D.map_comp]
+    _ = D.map (fun _ => ()) w := by rw [D.map_extract_duplicate]
 -- #endregion
 
 /-! ### The environment -/
@@ -45,7 +49,8 @@ theorem extend_keeps_shape {W : Type → Type} (D : DupComonad W) {A B : Type}
 def withEnv {E E' A B : Type} (h : E → E') (f : Env E' A → B) : Env E A → B :=
   fun w => f (w.1, h w.2)
 
-theorem withEnv_cofish {E E' A B C : Type} (h : E → E') (f : Env E' A → B) (g : Env E' B → C) :
+theorem withEnv_cofish {E E' A B C : Type} (h : E → E')
+    (f : Env E' A → B) (g : Env E' B → C) :
     withEnv h (Env.cofish f g) = Env.cofish (withEnv h f) (withEnv h g) := rfl
 -- #endregion
 
@@ -106,55 +111,68 @@ theorem is_extend {A B : Type} (φ : Stream A → Stream B)
 
 /-! ### Other comonads -/
 
--- #region tails
+-- #region tails-def
 /-- Every end of the list, the whole list first. -/
 def tails {A : Type} : NonEmpty A → NonEmpty (NonEmpty A)
   | .last a   => .last (.last a)
   | .more a w => .more (.more a w) (tails w)
 
 #guard tails (.more 1 (.more 2 (.last 3)))
-  == .more (.more 1 (.more 2 (.last 3))) (.more (.more 2 (.last 3)) (.last (.last 3)))
+  == .more (.more 1 (.more 2 (.last 3)))
+      (.more (.more 2 (.last 3)) (.last (.last 3)))
+-- #endregion
 
+-- #region tails
 theorem head_tails {A : Type} (w : NonEmpty A) : (tails w).head = w := by
   cases w <;> rfl
 
-theorem map_head_tails {A : Type} (w : NonEmpty A) : (tails w).map NonEmpty.head = w := by
+theorem map_head_tails {A : Type} (w : NonEmpty A) :
+    (tails w).map NonEmpty.head = w := by
   induction w with
   | last a => rfl
   | more a w ih => exact congrArg (NonEmpty.more a) ih
 
-theorem tails_tails {A : Type} (w : NonEmpty A) : tails (tails w) = (tails w).map tails := by
+theorem tails_tails {A : Type} (w : NonEmpty A) :
+    tails (tails w) = (tails w).map tails := by
   induction w with
   | last a => rfl
   | more a w ih => exact congrArg (NonEmpty.more (tails (.more a w))) ih
 -- #endregion
 
--- #region life
-/-- A living cell stays alive with 2 or 3 living neighbours. A dead one comes alive with 3. -/
-def life (w : Int × Int → Bool) : Bool :=
-  let n := (around.filter w).length
-  n == 3 || (w (0, 0) && n == 2)
-
-def nextLife : (Int × Int → Bool) → (Int × Int → Bool) := (movesComonad plane).toExtend.extend life
-
-/-- The blinker lies, stands, and lies again. -/
-def square5 : List (Int × Int) :=
-  [-2, -1, 0, 1, 2].flatMap fun y => [-2, -1, 0, 1, 2].map fun x => (x, y)
-
-#guard square5.filter (nextLife blinker) == [(0, -1), (0, 0), (0, 1)]
-#guard square5.filter (nextLife (nextLife blinker)) == [(-1, 0), (0, 0), (1, 0)]
--- #endregion
+/-- With the functor laws and naturality, `NonEmpty` is a comonad. Lecture II 7.2 uses it. -/
+def nonEmptyComonad : DupComonad NonEmpty where
+  map := NonEmpty.map
+  map_id w := by
+    induction w with
+    | last a => rfl
+    | more a w ih => exact congrArg (NonEmpty.more a) ih
+  map_comp g f w := by
+    induction w with
+    | last a => rfl
+    | more a w ih => exact congrArg (NonEmpty.more (g (f a))) ih
+  extract := NonEmpty.head
+  duplicate := tails
+  extract_map f w := by cases w <;> rfl
+  duplicate_map f w := by
+    induction w with
+    | last a => rfl
+    | more a w ih => exact congrArg (NonEmpty.more (NonEmpty.map f (.more a w))) ih
+  extract_duplicate := head_tails
+  map_extract_duplicate := map_head_tails
+  duplicate_duplicate := tails_tails
 
 /-! ### Which functors, and how many -/
 
 -- #region moves_back
 /-- Every comonad on `A ↦ (E → A)` comes from a monoid of moves. -/
 def movesOf {E : Type} (D : DupComonad (fun A => E → A))
-    (same : ∀ {A B : Type} (f : A → B) (w : E → A), D.map f w = fun x => f (w x)) : Moves E :=
+    (same : ∀ {A B : Type} (f : A → B) (w : E → A),
+      D.map f w = fun x => f (w x)) : Moves E :=
   -- `ask` is the table in which every place contains its own name
   let ask : E → E := fun x => x
   -- naturality: what `duplicate` does to `ask` decides what it does to every `w`
-  have key : ∀ {A : Type} (w : E → A), D.duplicate w = fun x y => w (D.duplicate ask x y) := by
+  have key : ∀ {A : Type} (w : E → A),
+      D.duplicate w = fun x y => w (D.duplicate ask x y) := by
     intro A w
     have h := D.duplicate_map w ask
     rw [same, same] at h

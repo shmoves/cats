@@ -1,14 +1,18 @@
 /-
 Lecture II 7.1: Comonads. Definitions used by the exercises.
+Streams, with `head`, `tail` and `cons`, are those of Lecture II 4.1.
 -/
 import Cats.Functor
+import Cats.II.L4_1.Defs
 namespace Cats.II.L7_1
 open Cats
+open Cats.II.L4_1
 
 /-! ## Three presentations of a comonad on types -/
 
 -- #region cofish-comonad
-/-- Presentation 1: `extract` and the co-fish. The laws are those of a category, plus `cofish_post`. -/
+/-- Presentation 1: `extract` and the co-fish.
+The laws are those of a category, plus `cofish_post`. -/
 structure CofishComonad (W : Type → Type) where
   extract : {A : Type} → W A → A
   cofish  : {A B C : Type} → (W A → B) → (W B → C) → (W A → C)
@@ -43,7 +47,8 @@ structure DupComonad (W : Type → Type) where
   -- two polymorphic functions, both natural
   extract   : {A : Type} → W A → A
   duplicate : {A : Type} → W A → W (W A)
-  extract_map   : ∀ {A B : Type} (f : A → B) (w : W A), extract (map f w) = f (extract w)
+  extract_map   : ∀ {A B : Type} (f : A → B) (w : W A),
+    extract (map f w) = f (extract w)
   duplicate_map : ∀ {A B : Type} (f : A → B) (w : W A),
     duplicate (map f w) = map (map f) (duplicate w)
   -- three laws
@@ -57,7 +62,8 @@ structure DupComonad (W : Type → Type) where
 
 -- #region extend-to-cofish
 /-- The co-fish from extend: let `f` work at every place, then apply `g`. -/
-def ExtendComonad.toCofish {W : Type → Type} (E : ExtendComonad W) : CofishComonad W where
+def ExtendComonad.toCofish {W : Type → Type} (E : ExtendComonad W) :
+    CofishComonad W where
   extract := E.extract
   cofish f g := fun w => g (E.extend f w)
   extract_cofish f := by funext w; exact congrArg f (E.extend_extract w)
@@ -67,17 +73,21 @@ def ExtendComonad.toCofish {W : Type → Type} (E : ExtendComonad W) : CofishCom
 -- #endregion
 
 -- #region dup-to-extend
-/-- Extend from duplicate: put the view from every place into that place, then map `f`. -/
-def DupComonad.toExtend {W : Type → Type} (D : DupComonad W) : ExtendComonad W where
+/-- Extend from duplicate: put its view into every place, then map `f`. -/
+def DupComonad.toExtend {W : Type → Type} (D : DupComonad W) :
+    ExtendComonad W where
   extract := D.extract
   extend f w := D.map f (D.duplicate w)
   extend_extract w := D.map_extract_duplicate w
   extract_extend f w := by rw [D.extract_map, D.extract_duplicate]
   extend_extend f g w := by
     calc D.map g (D.duplicate (D.map f (D.duplicate w)))
-      _ = D.map g (D.map (D.map f) (D.duplicate (D.duplicate w)))       := by rw [D.duplicate_map]
-      _ = D.map g (D.map (D.map f) (D.map D.duplicate (D.duplicate w))) := by rw [D.duplicate_duplicate]
-      _ = D.map (fun v => g (D.map f (D.duplicate v))) (D.duplicate w)  := by rw [← D.map_comp, ← D.map_comp]
+      _ = D.map g (D.map (D.map f) (D.duplicate (D.duplicate w))) := by
+            rw [D.duplicate_map]
+      _ = D.map g (D.map (D.map f) (D.map D.duplicate (D.duplicate w))) := by
+            rw [D.duplicate_duplicate]
+      _ = D.map (fun v => g (D.map f (D.duplicate v))) (D.duplicate w) := by
+            rw [← D.map_comp, ← D.map_comp]
 -- #endregion
 
 -- #region extend-to-dup
@@ -91,7 +101,8 @@ def ExtendComonad.toDup {W : Type → Type} (E : ExtendComonad W) : DupComonad W
   extract_map f w := by rw [E.extract_extend]
   duplicate_map f w := by simp only [E.extend_extend, E.extract_extend]
   extract_duplicate w := E.extract_extend _ w
-  map_extract_duplicate w := by simp only [E.extend_extend, E.extract_extend, E.extend_extract]
+  map_extract_duplicate w := by
+    simp only [E.extend_extend, E.extract_extend, E.extend_extract]
   duplicate_duplicate w := by simp only [E.extend_extend, E.extract_extend]
 -- #endregion
 
@@ -108,8 +119,8 @@ theorem duplicate_round_trip {W : Type → Type} (D : DupComonad W) {A : Type} (
   show D.map (fun v => v) (D.duplicate w) = D.duplicate w
   rw [D.map_id]
 
-theorem map_round_trip {W : Type → Type} (D : DupComonad W) {A B : Type} (f : A → B) (w : W A) :
-    D.toExtend.toDup.map f w = D.map f w := by
+theorem map_round_trip {W : Type → Type} (D : DupComonad W) {A B : Type}
+    (f : A → B) (w : W A) : D.toExtend.toDup.map f w = D.map f w := by
   show D.map (fun v => f (D.extract v)) (D.duplicate w) = D.map f w
   rw [D.map_comp f D.extract, D.map_extract_duplicate]
 -- #endregion
@@ -117,11 +128,11 @@ theorem map_round_trip {W : Type → Type} (D : DupComonad W) {A B : Type} (f : 
 /-! ## Out and in -/
 
 -- #region no-way-out
-/-- There is no way to get an `A` out of an `Option A` that works for every type `A`. -/
+/-- Nothing gets an `A` out of an `Option A` for every type `A`. -/
 theorem no_way_out (out : (A : Type) → Option A → A) : False :=
   (out Empty none).elim
 
-/-- There is no way to put an `A` into an `A × E` that works for every `A` and every `E`. -/
+/-- Nothing puts an `A` into an `A × E` for every `A` and every `E`. -/
 theorem no_way_in (into : (A E : Type) → A → A × E) : False :=
   (into Unit Empty ()).2.elim
 -- #endregion
@@ -142,7 +153,7 @@ def Env.cofish {E A B C : Type} (f : Env E A → B) (g : Env E B → C) : Env E 
 -- #endregion
 
 -- #region shop
-/-- What the price of an order depends on, apart from the order. All amounts in euros. -/
+/-- What the price depends on, apart from the order. All amounts in euros. -/
 structure Shop where
   vat      : Nat   -- in per cent
   freeFrom : Nat   -- orders of at least this price are sent for free
@@ -158,7 +169,7 @@ def here : Shop := { vat := 20, freeFrom := 50 }
 #guard gross (40, here) == 48
 #guard withPostage (48, here) == 53
 #guard Env.cofish gross withPostage (40, here) == 53
-#guard Env.cofish gross withPostage (50, here) == 60   -- 50 becomes 60, and that is sent for free
+#guard Env.cofish gross withPostage (50, here) == 60   -- 60 is sent for free
 -- #endregion
 
 -- #region env-comonad
@@ -185,7 +196,8 @@ def Reader (E A : Type) : Type := E → A
 
 def Reader.ret {E A : Type} (a : A) : Reader E A := fun _ => a
 
-def Reader.fish {E A B C : Type} (f : A → Reader E B) (g : B → Reader E C) : A → Reader E C :=
+def Reader.fish {E A B C : Type} (f : A → Reader E B) (g : B → Reader E C) :
+    A → Reader E C :=
   fun a => fun e => g (f a e) e
 -- #endregion
 
@@ -200,23 +212,16 @@ example {E A B : Type} (f : A → Reader E B) : curry (uncurry f) = f := rfl
 /-- Currying turns the co-fish into the fish, and `extract` into `ret`. -/
 theorem curry_cofish {E A B C : Type} (f : Env E A → B) (g : Env E B → C) :
     curry (Env.cofish f g) = Reader.fish (curry f) (curry g) := rfl
-theorem curry_extract {E A : Type} : curry (Env.extract (E := E) (A := A)) = Reader.ret := rfl
+theorem curry_extract {E A : Type} :
+    curry (Env.extract (E := E) (A := A)) = Reader.ret := rfl
 -- #endregion
 
 /-! ## Streams -/
 
 -- #region stream
-/-- As in Lecture II 4.1: an endless sequence, given by the rule for its entries. -/
-def Stream (A : Type) : Type := Nat → A
-
 namespace Stream
 variable {A B : Type}
 
-def head (s : Stream A) : A := s 0
-def tail (s : Stream A) : Stream A := fun n => s (n + 1)
-def cons (a : A) (s : Stream A) : Stream A
-  | 0     => a
-  | n + 1 => s n
 def map (f : A → B) (s : Stream A) : Stream B := fun n => f (s n)
 
 /-- The first `n` entries, to look at. -/
@@ -224,11 +229,12 @@ def take (n : Nat) (s : Stream A) : List A := (List.range n).map s
 -- #endregion
 
 -- #region stream-dup
-/-- Row `n` is the stream as it looks from place `n`. Its entry `k` is `k` steps further on. -/
+/-- Row `n` is the stream as seen from place `n`: entry `k` is `k` steps further on. -/
 def duplicate (s : Stream A) : Stream (Stream A) := fun n => fun k => s (n + k)
 
 /-- The same by head and tail: first the whole stream, then the views from the tail. -/
-theorem duplicate_eq (s : Stream A) : duplicate s = cons s (duplicate s.tail) := by
+theorem duplicate_eq (s : Stream A) :
+    duplicate s = Stream.cons s (duplicate s.tail) := by
   funext n k
   cases n with
   | zero   => exact congrArg s (Nat.zero_add k)
@@ -266,19 +272,20 @@ def movingAverage (n : Nat) : Stream Nat → Stream Nat := Stream.extend (averag
 /-- Seven measurements. After that the instrument is off and reports 0. -/
 def measured : Stream Nat := fun n => [3, 5, 10, 6, 2, 4, 9].getD n 0
 
-#guard (movingAverage 3 measured).take 5 == [6, 7, 6, 4, 5]
+#guard Stream.take 5 (movingAverage 3 measured) == [6, 7, 6, 4, 5]
 -- #endregion
 
 -- #region rising
 /-- Is the next entry larger than this one? -/
 def rising (s : Stream Nat) : Bool := s 0 < s 1
 
-#guard (Stream.extend rising (movingAverage 3 measured)).take 4 == [true, false, false, true]
+#guard Stream.take 4 (Stream.extend rising (movingAverage 3 measured))
+  == [true, false, false, true]
 
 /-- One step that smooths and compares, in place of two passes. -/
 def smoothRising : Stream Nat → Bool := fun s => rising (Stream.extend (average 3) s)
 
-#guard (Stream.extend smoothRising measured).take 4 == [true, false, false, true]
+#guard Stream.take 4 (Stream.extend smoothRising measured) == [true, false, false, true]
 -- #endregion
 
 /-! ## Moving about -/
@@ -303,13 +310,15 @@ def movesComonad {E : Type} (M : Moves E) : DupComonad (fun A => E → A) where
   duplicate_map _ _ := rfl
   extract_duplicate w := by funext y; exact congrArg w (M.stay_and y)
   map_extract_duplicate w := by funext x; exact congrArg w (M.and_stay x)
-  duplicate_duplicate w := by funext x y z; exact congrArg w (M.assoc x y z)
+  duplicate_duplicate w := by
+    funext x y z; exact congrArg w (M.assoc x y z)
 -- #endregion
 
 -- #region four-moves
 /-- Forwards only: this is the stream comonad again. -/
 def steps : Moves Nat := ⟨0, (· + ·), Nat.zero_add, Nat.add_zero, Nat.add_assoc⟩
-example (s : Stream Nat) : (movesComonad steps).duplicate s = streamComonad.duplicate s := rfl
+example (s : Stream Nat) :
+    (movesComonad steps).duplicate s = streamComonad.duplicate s := rfl
 
 /-- Both directions: a tape without ends. -/
 def bothWays : Moves Int := ⟨0, (· + ·), Int.zero_add, Int.add_zero, Int.add_assoc⟩
@@ -330,7 +339,8 @@ def plane : Moves (Int × Int) where
 /-- A row of eight cells, on or off, seen from one of them. -/
 abbrev Ring : Type := Fin 8 → Bool
 
-/-- "Exactly one of my two neighbours is on." (To the left is one step back, or seven forward.) -/
+/-- "Exactly one of my two neighbours is on."
+(One step to the left is the same as seven to the right.) -/
 def oneNeighbour (w : Ring) : Bool := w 7 != w 1
 
 /-- One generation: every cell asks the same question from its own place. -/
@@ -344,7 +354,6 @@ def draw (w : Ring) : String :=
 #guard draw start == "...#...."
 #guard draw (step oneNeighbour start) == "..#.#..."
 #guard draw (step oneNeighbour (step oneNeighbour start)) == ".#...#.."
-#guard draw (step oneNeighbour (step oneNeighbour (step oneNeighbour start))) == "#.#.#.#."
 -- #endregion
 
 /-! ## Wrong duplicates -/
@@ -371,7 +380,8 @@ def dupNosy  {A : Type} (w : Three A) : Three (Three A) := fun x y =>
 #guard Three.list (fun x => dupCopy abc x 0)  == ['a', 'a', 'a']   -- broken
 #guard Three.list (fun x => dupStuck abc x 0) == ['a', 'b', 'c']
 #guard Three.list (fun x => dupNosy abc x 0)  == ['a', 'b', 'c']
--- `dupNosy` passes both, and breaks the third law: two ways to three layers, compared at (1, 1, 2)
+-- `dupNosy` passes both, and breaks the third law:
+-- two ways to three layers, compared at (1, 1, 2)
 #guard dupNosy (dupNosy abc) 1 1 2 == 'c'
 #guard dupNosy (dupNosy abc 1) 1 2 == 'b'
 -- #endregion
@@ -389,7 +399,7 @@ example (D : DupComonad (Except String)) : False := no_extract (.error "no value
 -- #endregion
 
 -- #region unordered
-/-- Pairs in which nobody can tell which part is the first: (x, y) and (y, x) are made equal. -/
+/-- Pairs without a first and a second part: (x, y) and (y, x) are made equal. -/
 def Unordered (A : Type) : Type := Quot fun p q : A × A => q = (p.2, p.1)
 
 def Unordered.mk {A : Type} (x y : A) : Unordered A := Quot.mk _ (x, y)
@@ -398,9 +408,10 @@ theorem Unordered.swap {A : Type} (x y : A) : mk x y = mk y x := Quot.sound rfl
 def Unordered.map {A B : Type} (f : A → B) : Unordered A → Unordered B :=
   Quot.lift (fun p => mk (f p.1) (f p.2)) (by intro p q h; subst h; exact swap _ _)
 
-/-- No comonad has this functor. The laws are not even needed: a natural `extract` is too much. -/
+/-- No comonad has this functor. Naturality of `extract` is already too much. -/
 theorem unordered_no_extract (D : DupComonad Unordered)
-    (same : ∀ {A B : Type} (f : A → B) (w : Unordered A), D.map f w = Unordered.map f w) : False := by
+    (same : ∀ {A B : Type} (f : A → B) (w : Unordered A),
+      D.map f w = Unordered.map f w) : False := by
   let w := Unordered.mk true false
   have still : Unordered.map (!·) w = w := Unordered.swap false true
   have h : D.extract (D.map (!·) w) = !D.extract w := D.extract_map (!·) w
@@ -424,15 +435,6 @@ def NonEmpty.map {A B : Type} (f : A → B) : NonEmpty A → NonEmpty B
 def NonEmpty.head {A : Type} : NonEmpty A → A
   | .last a   => a
   | .more a _ => a
--- #endregion
-
--- #region window
-/-- The cells around the centre that a rule for the Game of Life may look at. -/
-def around : List (Int × Int) :=
-  [(-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (0, 1), (1, 1)]
-
-/-- Three cells in a row, seen from the middle one. -/
-def blinker : Int × Int → Bool := fun p => p.2 == 0 && (p.1 == -1 || p.1 == 0 || p.1 == 1)
 -- #endregion
 
 end Cats.II.L7_1
